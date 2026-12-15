@@ -1140,7 +1140,7 @@ export default function App() {
                     <span className="block text-[10px] text-slate-400">{parallelCount}P × courant {unitLabel}</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] text-slate-400">{`Limite ${unitLabelPlural} continu`}</span>
+                    <span className="block text-[10px] text-slate-400">{`Décharge continue des ${unitLabelPlural}`}</span>
                     <strong className="text-base text-white">{bmsCalculation.withinCellContinuousLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellContinuousLimit ? 'Dans la limite' : 'Dépassée'}</strong>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
@@ -1152,7 +1152,7 @@ export default function App() {
                     <strong className="text-base text-white">{bmsCalculation.withinBmsPeakLimit === null ? 'Non vérifiée' : bmsCalculation.withinBmsPeakLimit ? 'Dans la limite' : 'Dépassée'}</strong>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] text-slate-400">{`Limite charge ${unitLabelPlural}`}</span>
+                    <span className="block text-[10px] text-slate-400">{`Charge maximale des ${unitLabelPlural}`}</span>
                     <strong className="text-base text-white">{bmsCalculation.withinCellChargeLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellChargeLimit ? 'Dans la limite' : 'Dépassée'}</strong>
                     <span className="block text-[10px] text-slate-400">{bmsCalculation.cellGroupMaxChargeCurrentA === null ? `Courant ${unitLabel} inconnu` : bmsCalculation.cellGroupMaxChargeCurrentA.toFixed(2) + ' A · ' + parallelCount + 'P'}</span>
                   </div>
