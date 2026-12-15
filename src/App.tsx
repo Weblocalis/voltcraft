@@ -903,8 +903,8 @@ export default function App() {
                     <div className="text-lg sm:text-xl font-extrabold text-white flex items-baseline gap-1">
                       {totalEnergyWh >= 1000 ? (totalEnergyWh / 1000).toFixed(2) : totalEnergyWh} <span className="text-xs font-normal text-cyan-400">{totalEnergyWh >= 1000 ? 'kWh' : 'Wh'}</span>
                     </div>
-                    <span className="text-[10px] text-slate-400 block font-mono truncate">
-                      {totalEnergyWh} Wh stockés
+                    <span className="text-[10px] text-slate-400 block font-mono">
+                      {totalEnergyWh} Wh nominaux · {(batteryPack.usableEnergyWh * 0.9).toFixed(0)} Wh estimés utilisables
                     </span>
                   </div>
 
