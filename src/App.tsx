@@ -1254,7 +1254,7 @@ export default function App() {
                   <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
                     <p className="text-[11px] font-medium text-slate-400">Énergie nominale</p>
                     <p className="flex items-baseline gap-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{totalEnergyWh >= 1000 ? (totalEnergyWh / 1000).toFixed(2) : totalEnergyWh}<span className="text-sm font-semibold text-cyan-400">{totalEnergyWh >= 1000 ? 'kWh' : 'Wh'}</span></p>
-                    <p className="text-[11px] leading-relaxed text-slate-400">Utilisable estimée : {(batteryPack.usableEnergyWh * (systemEfficiencyPercent / 100)).toFixed(0)} Wh</p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">Utilisable estimée : {(batteryPack.usableEnergyWh * (systemEfficiencyPercent / 100)).toFixed(1)} Wh</p>
                   </article>
                   <article className="min-w-0 rounded-xl border border-cyan-400/40 bg-cyan-500/10 p-3 shadow-inner shadow-cyan-950/30 sm:p-4 space-y-2">
                     <p className="flex items-center gap-1.5 text-[11px] font-semibold text-cyan-200"><Clock aria-hidden="true" className="h-3.5 w-3.5" /> Autonomie estimée</p>
