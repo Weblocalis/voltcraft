@@ -1480,7 +1480,7 @@ export default function App() {
                       ref={svgRef}
                       width={Math.max(620, parallelCount * (isCylindricalView ? 65 : 120) + 180)}
                       height={Math.max(420, seriesCount * (isCylindricalView ? 141 : 83) + 120)}
-                      viewBox={`0 0 ${Math.max(620, parallelCount * (isCylindricalView ? 65 : 120) + 180)} ${Math.max(420, seriesCount * (isCylindricalView ? 120 : 85) + 140)}`}
+                      viewBox={`0 0 ${Math.max(620, parallelCount * (isCylindricalView ? 65 : 120) + 180)} ${Math.max(420, seriesCount * (isCylindricalView ? 141 : 83) + 120)}`}
                       className="font-sans select-none max-w-none h-auto shrink-0"
                       style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'center', transition: 'transform 0.2s ease' }}
                     >
