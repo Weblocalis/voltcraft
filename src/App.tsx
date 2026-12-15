@@ -53,6 +53,17 @@ interface ConnectedDevice {
   enabled: boolean;
 }
 
+const MAX_BMS_INPUT = 1_000_000;
+const MAX_CABLE_LENGTH_M = 1_000;
+const MAX_CABLE_SECTION_MM2 = 10_000;
+const MAX_CABLE_LIMIT_A = 1_000_000;
+
+const boundedNumber = (raw: string, fallback: number, min: number, max: number): number => {
+  const value = Number(raw);
+  if (!raw.trim() || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+};
+
 const PRESETS: BatteryPreset[] = [
   {
     id: 'li_ion_18650',
@@ -280,18 +291,18 @@ export default function App() {
   };
 
   const updateDeviceQuantity = (id: string, qty: number) => {
-    const newQty = Math.max(0, qty);
+    const newQty = Math.min(100, Math.max(0, Math.trunc(qty)));
     setDevices(devices.map(d => d.id === id ? { ...d, quantity: newQty, enabled: newQty > 0 ? true : d.enabled } : d));
   };
 
   const updateDeviceWatts = (id: string, watts: number) => {
-    const newWatts = Math.max(1, watts);
+    const newWatts = Math.min(2000, Math.max(1, Number.isFinite(watts) ? watts : 1));
     setDevices(devices.map(d => d.id === id ? { ...d, watts: newWatts } : d));
   };
 
   const handleAddCustomDevice = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newDeviceName.trim()) return;
+    if (!newDeviceName.trim() || devices.length >= 25) return;
     const newDev: ConnectedDevice = {
       id: `custom_${Date.now()}`,
       name: newDeviceName.trim(),
@@ -344,7 +355,7 @@ export default function App() {
   const optionalPositiveNumber = (value: string): number | undefined => {
     if (!value.trim()) return undefined;
     const parsed = Number(value);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+    return Number.isFinite(parsed) && parsed > 0 && parsed <= MAX_BMS_INPUT ? parsed : undefined;
   };
   const optionalPositiveInteger = (value: string): number | undefined => {
     if (!value.trim()) return undefined;
@@ -389,10 +400,10 @@ export default function App() {
   const cableSectionValue = Number(cableSectionMm2);
   const cableAmpacityValue = cableAmpacityA.trim() ? Number(cableAmpacityA) : undefined;
   const equipmentFuseLimitValue = equipmentMaxFuseA.trim() ? Number(equipmentMaxFuseA) : undefined;
-  const cableInputsValid = Number.isFinite(cableLengthValue) && cableLengthValue > 0 &&
-    Number.isFinite(cableSectionValue) && cableSectionValue > 0 &&
-    (cableAmpacityValue === undefined || (Number.isFinite(cableAmpacityValue) && cableAmpacityValue > 0)) &&
-    (equipmentFuseLimitValue === undefined || (Number.isFinite(equipmentFuseLimitValue) && equipmentFuseLimitValue > 0));
+  const cableInputsValid = Number.isFinite(cableLengthValue) && cableLengthValue > 0 && cableLengthValue <= MAX_CABLE_LENGTH_M &&
+    Number.isFinite(cableSectionValue) && cableSectionValue > 0 && cableSectionValue <= MAX_CABLE_SECTION_MM2 &&
+    (cableAmpacityValue === undefined || (Number.isFinite(cableAmpacityValue) && cableAmpacityValue > 0 && cableAmpacityValue <= MAX_CABLE_LIMIT_A)) &&
+    (equipmentFuseLimitValue === undefined || (Number.isFinite(equipmentFuseLimitValue) && equipmentFuseLimitValue > 0 && equipmentFuseLimitValue <= MAX_CABLE_LIMIT_A));
   const cableCalculation = maxLoadCurrent > 0 && cableInputsValid
     ? calculateCable({
         currentA: maxLoadCurrent,
@@ -740,7 +751,7 @@ export default function App() {
                         max="24"
                         value={unitVoltage}
                         disabled={selectedPresetId !== 'custom'}
-                        onChange={(e) => setUnitVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 3.7)))}
+                        onChange={(e) => setUnitVoltage(boundedNumber(e.target.value, 3.7, 1.2, 24))}
                         className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       />
                     </div>
@@ -748,11 +759,11 @@ export default function App() {
                       <>
                         <div>
                           <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-26">Tension minimale par élément (V)</label>
-                          <input id="voltcraft-field-26" type="number" min="0.1" max="24" step="0.01" value={minVoltage} onChange={(e) => setMinVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 0.1)))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                          <input id="voltcraft-field-26" type="number" min="0.1" max="24" step="0.01" value={minVoltage} onChange={(e) => setMinVoltage(boundedNumber(e.target.value, 0.1, 0.1, 24))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                         </div>
                         <div>
                           <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-27">Tension maximale par élément (V)</label>
-                          <input id="voltcraft-field-27" type="number" min="0.1" max="24" step="0.01" value={maxVoltage} onChange={(e) => setMaxVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 0.1)))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                          <input id="voltcraft-field-27" type="number" min="0.1" max="24" step="0.01" value={maxVoltage} onChange={(e) => setMaxVoltage(boundedNumber(e.target.value, 0.1, 0.1, 24))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                         </div>
                       </>
                     )}
@@ -766,7 +777,7 @@ export default function App() {
                         min="0.1"
                         max="1000"
                         value={unitCapacity}
-                        onChange={(e) => setUnitCapacity(parseFloat(e.target.value) || 1)}
+                        onChange={(e) => setUnitCapacity(boundedNumber(e.target.value, 1, 0.1, 1000))}
                         className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       />
                     </div>
@@ -779,7 +790,7 @@ export default function App() {
                         step="0.25"
                         min="0"
                         value={unitCellPrice}
-                        onChange={(e) => setUnitCellPrice(parseFloat(e.target.value) || 0)}
+                        onChange={(e) => setUnitCellPrice(boundedNumber(e.target.value, 0, 0, 1_000_000))}
                         className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-white font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       />
                     </div>
@@ -941,7 +952,7 @@ export default function App() {
                               min="1"
                               max="2000"
                               value={device.watts}
-                              onChange={(e) => updateDeviceWatts(device.id, parseFloat(e.target.value) || 1)}
+                              onChange={(e) => updateDeviceWatts(device.id, boundedNumber(e.target.value, 1, 1, 2000))}
                               className="w-10 bg-transparent text-xs text-cyan-300 font-bold text-center focus:outline-none"
                             />
                             <span className="text-[10px] text-slate-400">W</span>
@@ -985,7 +996,7 @@ export default function App() {
                       min="1"
                       max="1000"
                       value={newDeviceWatts}
-                      onChange={(e) => setNewDeviceWatts(parseFloat(e.target.value) || 10)}
+                      onChange={(e) => setNewDeviceWatts(boundedNumber(e.target.value, 10, 1, 1000))}
                       className="w-16 bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs text-cyan-300 font-bold text-center focus:outline-none focus:ring-1 focus:ring-cyan-500"
                     />
                     <button
@@ -1142,11 +1153,11 @@ export default function App() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-15">Longueur aller (m)</label>
-                    <input id="voltcraft-field-15" type="number" min="0.1" step="0.1" value={cableLengthM} onChange={(e) => setCableLengthM(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <input id="voltcraft-field-15" type="number" min="0.1" max="1000" step="0.1" value={cableLengthM} onChange={(e) => setCableLengthM(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-16">Section (mm²)</label>
-                    <input id="voltcraft-field-16" type="number" min="0.5" step="0.5" value={cableSectionMm2} onChange={(e) => setCableSectionMm2(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <input id="voltcraft-field-16" type="number" min="0.5" max="10000" step="0.5" value={cableSectionMm2} onChange={(e) => setCableSectionMm2(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-17">Conducteur</label>
@@ -1165,11 +1176,11 @@ export default function App() {
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-19">Ampacité vérifiée (A)</label>
-                    <input id="voltcraft-field-19" type="number" min="0.1" step="1" placeholder="Fiche câble / installation" value={cableAmpacityA} onChange={(e) => setCableAmpacityA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <input id="voltcraft-field-19" type="number" min="0.1" max="1000000" step="1" placeholder="Fiche câble / installation" value={cableAmpacityA} onChange={(e) => setCableAmpacityA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-20">Fusible max. fabricant (A)</label>
-                    <input id="voltcraft-field-20" type="number" min="0.1" step="1" placeholder="Optionnel" value={equipmentMaxFuseA} onChange={(e) => setEquipmentMaxFuseA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <input id="voltcraft-field-20" type="number" min="0.1" max="1000000" step="1" placeholder="Optionnel" value={equipmentMaxFuseA} onChange={(e) => setEquipmentMaxFuseA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                 </div>
 
@@ -1178,7 +1189,7 @@ export default function App() {
                 ) : maxLoadCurrent <= 0 ? (
                   <p className="text-xs text-slate-400 bg-slate-950 rounded-xl p-3">Active au moins un appareil pour calculer le courant et la chute de tension.</p>
                 ) : !cableInputsValid ? (
-                  <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">Vérifie les valeurs saisies : elles doivent être numériques et strictement positives.</p>
+                  <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">Valeurs hors limites : longueur (0 à 1 000 m), section (0 à 10 000 mm²), ampacité et fusible (0 à 1 000 000 A). Les valeurs doivent être strictement positives lorsqu'elles sont renseignées.</p>
                 ) : cableCalculation && fuseCalculation ? (
                   <>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1273,7 +1284,7 @@ export default function App() {
                       step="0.25"
                       min="0.1"
                       value={unitCellPrice}
-                      onChange={(e) => setUnitCellPrice(parseFloat(e.target.value) || 0)}
+                      onChange={(e) => setUnitCellPrice(boundedNumber(e.target.value, 0, 0, 1_000_000))}
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500"
                     />
                     <span className="text-[10px] text-slate-400 mt-0.5 block">{totalCells} cellules × {unitCellPrice.toFixed(2)}€ = {totalCellsCost.toFixed(2)}€</span>
@@ -1288,7 +1299,7 @@ export default function App() {
                       step="1"
                       min="0"
                       value={bmsPrice}
-                      onChange={(e) => setBmsPrice(parseFloat(e.target.value) || 0)}
+                      onChange={(e) => setBmsPrice(boundedNumber(e.target.value, 0, 0, 1_000_000))}
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500"
                     />
                     <span className="text-[10px] text-slate-400 mt-0.5 block">Protection & management</span>
