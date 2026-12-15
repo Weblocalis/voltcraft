@@ -1,0 +1,6 @@
+{
+  "name": "Simulateur de Batteries S/P",
+  "description": "Simulateur intuitif de montage de batteries (Série / Parallèle) jusqu'à 24V avec schémas SVG interactifs et calculs de sécurité.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
