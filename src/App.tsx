@@ -612,8 +612,28 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             
             {/* LEFT PANEL: CONFIGURATION */}
-            <div className={`lg:col-span-5 space-y-5 ${mobileTab === 'schema' || mobileTab === 'chart' || mobileTab === 'cost' || mobileTab === 'boost' ? 'hidden lg:block' : ''}`}>
+            <div className={`lg:col-span-5 space-y-4 ${mobileTab === 'schema' || mobileTab === 'chart' || mobileTab === 'cost' || mobileTab === 'boost' ? 'hidden lg:block' : ''}`}>
               
+              <div className="rounded-2xl border border-cyan-500/20 bg-gradient-to-r from-slate-900 to-slate-950 p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-400">Configuration du système</p>
+                    <h2 className="mt-1 text-base font-bold text-white sm:text-lg">Construisez votre pack batterie</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-400">Définissez la cellule, l’architecture et les équipements, puis vérifiez les protections.</p>
+                  </div>
+                  <span className="shrink-0 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-center">
+                    <strong className="block text-sm font-bold text-cyan-300">{totalCells}</strong>
+                    <span className="text-[10px] text-slate-400">éléments</span>
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-4 gap-1.5 text-center text-[10px] font-medium text-slate-400">
+                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2 text-cyan-300">1 · Cellule</span>
+                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">2 · Pack</span>
+                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">3 · Appareils</span>
+                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">4 · Protections</span>
+                </div>
+              </div>
+
               {/* Card 1: Battery & Cell selection */}
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -672,7 +692,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2.5 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                     <div>
                       <label className="block text-xs font-medium text-slate-300 mb-1">
                         Tension (V)
@@ -723,7 +743,7 @@ export default function App() {
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                    <Sliders className="w-4 h-4" /> 2. Architecture & Appareils Compatibles
+                    <Sliders className="w-4 h-4" /> 2. Architecture du pack
                   </h2>
                   <span className="text-xs text-cyan-400 font-mono font-bold">{seriesCount}S × {parallelCount}P</span>
                 </div>
@@ -810,8 +830,18 @@ export default function App() {
                   </div>
                 </div>
 
+              </div>
+
+              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                    <Smartphone className="w-4 h-4" /> 3. Appareils et consommations
+                  </h2>
+                  <span className="text-xs text-cyan-400 font-mono font-bold">{loadPowerWatts} W</span>
+                </div>
+
                 {/* Connected Devices Rows Manager */}
-                <div className="space-y-3 pt-3 border-t border-slate-800/80">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
                       <Smartphone className="w-3.5 h-3.5 text-cyan-400" /> Appareils adaptés ({devices.filter(d => d.enabled && d.quantity > 0).length})
@@ -924,6 +954,8 @@ export default function App() {
                     </div>
                   </div>
                 )}
+
+              </div>
 
               {/* BMS SIZING */}
               {(mobileTab === 'all' || mobileTab === 'config') && PRESETS.find(p => p.id === selectedPresetId)?.needsBms && (
@@ -1100,7 +1132,6 @@ export default function App() {
                 ) : null}
               </section>
               )}
-              </div>
               </div>
 
             {/* RIGHT PANEL: RESULTS, CHARTS, COST ESTIMATION & SVG DIAGRAM */}
