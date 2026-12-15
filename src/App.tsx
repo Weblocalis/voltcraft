@@ -30,6 +30,7 @@ import {
   Calculator
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { calculateAutonomy, calculateBatteryPack, calculateConverter } from './calculators/electrical';
 
 interface BatteryPreset {
   id: string;
@@ -279,15 +280,27 @@ export default function App() {
   const nominalTotalVoltage = Number((unitVoltage * seriesCount).toFixed(2));
   const maxTotalVoltage = Number((maxVoltage * seriesCount).toFixed(2));
   const minTotalVoltage = Number((minVoltage * seriesCount).toFixed(2));
-  const totalCapacity = Number((unitCapacity * parallelCount).toFixed(2));
-  const totalEnergyWh = Number((nominalTotalVoltage * totalCapacity).toFixed(1));
-  const totalCells = seriesCount * parallelCount;
+  const batteryDepthOfDischarge = chemistry.includes('Plomb') || chemistry.includes('6V')
+    ? 50
+    : chemistry.includes('LiFePO4')
+      ? 90
+      : 80;
+  const batteryPack = calculateBatteryPack({
+    cellVoltage: unitVoltage,
+    cellCapacityAh: unitCapacity,
+    series: seriesCount,
+    parallel: parallelCount,
+    usableDepthOfDischarge: batteryDepthOfDischarge,
+  });
+  const totalCapacity = Number(batteryPack.capacityAh.toFixed(2));
+  const totalEnergyWh = Number(batteryPack.energyWh.toFixed(1));
+  const totalCells = batteryPack.totalCells;
 
   // Cost Estimation calculations
   const totalCellsCost = Number((unitCellPrice * totalCells).toFixed(2));
   const totalPackCost = Number((totalCellsCost + bmsPrice).toFixed(2));
 
-  const loadPowerWatts = devices.reduce((sum, d) => sum + (d.enabled ? d.watts * Math.max(1, d.quantity) : 0), 0);
+  const loadPowerWatts = devices.reduce((sum, d) => sum + (d.enabled && d.quantity > 0 ? d.watts * d.quantity : 0), 0);
   const loadCurrent = nominalTotalVoltage > 0 ? Number((loadPowerWatts / nominalTotalVoltage).toFixed(2)) : 0;
 
   const isOver24VLimit = nominalTotalVoltage > 25.6;
@@ -330,7 +343,10 @@ export default function App() {
 
   const isStepUpNeeded = boostTargetVoltage > nominalTotalVoltage;
   const boostOutputPower = loadPowerWatts;
-  const boostInputCurrent = nominalTotalVoltage > 0 ? (boostOutputPower / (nominalTotalVoltage * (boostEfficiency / 100))) : 0;
+  const boostCalculation = boostOutputPower > 0 && nominalTotalVoltage > 0
+    ? calculateConverter({ outputPowerW: boostOutputPower, inputVoltageV: nominalTotalVoltage, outputVoltageV: boostTargetVoltage, efficiencyPercent: boostEfficiency })
+    : null;
+  const boostInputCurrent = boostCalculation?.inputCurrentA ?? 0;
   const getBoostModuleRecommendation = (power: number) => {
     if (power <= 15) return { name: "Module MT3608 ou FP6291", specs: "Entrée 2V-24V, Sortie réglable jusqu'à 28V, 2A max" };
     if (power <= 50) return { name: "Module XL6009 / DS-D600", specs: "Entrée 5V-32V, Sortie 5V-35V, 4A max" };
@@ -339,7 +355,10 @@ export default function App() {
   };
   const boostModule = getBoostModuleRecommendation(boostOutputPower);
 
-  const totalHoursDecimal = loadPowerWatts > 0 ? totalEnergyWh / loadPowerWatts : 0;
+  const autonomy = loadPowerWatts > 0
+    ? calculateAutonomy({ energyWh: totalEnergyWh, loadPowerW: loadPowerWatts, usableDepthOfDischarge: batteryDepthOfDischarge, systemEfficiencyPercent: 90 })
+    : null;
+  const totalHoursDecimal = autonomy?.runtimeHours ?? 0;
   const runtimeHours = Math.floor(totalHoursDecimal);
   const runtimeMinutes = Math.round((totalHoursDecimal - runtimeHours) * 60);
 
@@ -884,8 +903,8 @@ export default function App() {
                     <div className="text-lg sm:text-xl font-extrabold text-white flex items-baseline gap-1">
                       {totalEnergyWh >= 1000 ? (totalEnergyWh / 1000).toFixed(2) : totalEnergyWh} <span className="text-xs font-normal text-cyan-400">{totalEnergyWh >= 1000 ? 'kWh' : 'Wh'}</span>
                     </div>
-                    <span className="text-[10px] text-slate-400 block font-mono truncate">
-                      {totalEnergyWh} Wh stockés
+                    <span className="text-[10px] text-slate-400 block font-mono">
+                      {totalEnergyWh} Wh nominaux · {(batteryPack.usableEnergyWh * 0.9).toFixed(0)} Wh estimés utilisables
                     </span>
                   </div>
 
