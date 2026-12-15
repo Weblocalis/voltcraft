@@ -381,8 +381,8 @@ export default function App() {
     ...(optionalPositiveNumber(bmsMaxChargeCurrentA) !== undefined ? { bmsMaxChargeCurrentA: optionalPositiveNumber(bmsMaxChargeCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsMinVoltageV) !== undefined ? { bmsMinVoltageV: optionalPositiveNumber(bmsMinVoltageV) } : {}),
     ...(optionalPositiveNumber(bmsMaxVoltageV) !== undefined ? { bmsMaxVoltageV: optionalPositiveNumber(bmsMaxVoltageV) } : {}),
-    packMinVoltageV: minTotalVoltage,
-    packMaxVoltageV: maxTotalVoltage,
+    packMinVoltageV: voltageRangeValid ? minTotalVoltage : nominalTotalVoltage,
+    packMaxVoltageV: voltageRangeValid ? maxTotalVoltage : nominalTotalVoltage,
   });
 
   const cableLengthValue = Number(cableLengthM);
@@ -740,7 +740,7 @@ export default function App() {
                         max="24"
                         value={unitVoltage}
                         disabled={selectedPresetId !== 'custom'}
-                        onChange={(e) => setUnitVoltage(parseFloat(e.target.value) || 3.7)}
+                        onChange={(e) => setUnitVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 3.7)))}
                         className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       />
                     </div>
@@ -748,11 +748,11 @@ export default function App() {
                       <>
                         <div>
                           <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-26">Tension minimale par élément (V)</label>
-                          <input id="voltcraft-field-26" type="number" min="0.1" max="24" step="0.01" value={minVoltage} onChange={(e) => setMinVoltage(parseFloat(e.target.value) || 0.1)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                          <input id="voltcraft-field-26" type="number" min="0.1" max="24" step="0.01" value={minVoltage} onChange={(e) => setMinVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 0.1)))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                         </div>
                         <div>
                           <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-27">Tension maximale par élément (V)</label>
-                          <input id="voltcraft-field-27" type="number" min="0.1" max="24" step="0.01" value={maxVoltage} onChange={(e) => setMaxVoltage(parseFloat(e.target.value) || 0.1)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                          <input id="voltcraft-field-27" type="number" min="0.1" max="24" step="0.01" value={maxVoltage} onChange={(e) => setMaxVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 0.1)))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                         </div>
                       </>
                     )}
