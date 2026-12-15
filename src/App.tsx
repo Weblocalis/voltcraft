@@ -201,6 +201,7 @@ export default function App() {
   const [bmsPeakCurrentA, setBmsPeakCurrentA] = useState<string>('');
   const [bmsPeakDemandA, setBmsPeakDemandA] = useState<string>('');
   const [cellMaxDischargeCurrentA, setCellMaxDischargeCurrentA] = useState<string>('');
+  const [cellMaxDischargeRateC, setCellMaxDischargeRateC] = useState<string>('');
   const [cellMaxChargeCurrentA, setCellMaxChargeCurrentA] = useState<string>('');
   const [bmsMaxChargeCurrentA, setBmsMaxChargeCurrentA] = useState<string>('');
   const [chargeCurrentDemandA, setChargeCurrentDemandA] = useState<string>('');
@@ -237,6 +238,7 @@ export default function App() {
     setBmsPeakCurrentA('');
     setBmsPeakDemandA('');
     setCellMaxDischargeCurrentA('');
+    setCellMaxDischargeRateC('');
     setCellMaxChargeCurrentA('');
     setBmsMaxChargeCurrentA('');
     setChargeCurrentDemandA('');
@@ -371,6 +373,7 @@ export default function App() {
     bmsPeakCurrentA,
     bmsPeakDemandA,
     cellMaxDischargeCurrentA,
+    cellMaxDischargeRateC,
     cellMaxChargeCurrentA,
     bmsMaxChargeCurrentA,
     chargeCurrentDemandA,
@@ -380,11 +383,21 @@ export default function App() {
   const hasInvalidBmsInput = bmsNumericInputs.some((value) =>
     value.trim() !== '' && optionalPositiveNumber(value) === undefined
   ) || (bmsSeriesCount.trim() !== '' && bmsSeriesValue === undefined);
+  const directCellDischargeLimitA = optionalPositiveNumber(cellMaxDischargeCurrentA);
+  const cellDischargeRateC = optionalPositiveNumber(cellMaxDischargeRateC);
+  const rateBasedCellDischargeLimitA = cellDischargeRateC === undefined
+    ? undefined
+    : unitCapacity * cellDischargeRateC;
+  const effectiveCellDischargeLimitA = directCellDischargeLimitA === undefined
+    ? rateBasedCellDischargeLimitA
+    : rateBasedCellDischargeLimitA === undefined
+      ? directCellDischargeLimitA
+      : Math.min(directCellDischargeLimitA, rateBasedCellDischargeLimitA);
   const bmsCalculation = calculateBms({
     series: seriesCount,
     parallel: parallelCount,
     loadCurrentA: maxLoadCurrent,
-    ...(optionalPositiveNumber(cellMaxDischargeCurrentA) !== undefined ? { cellMaxDischargeCurrentA: optionalPositiveNumber(cellMaxDischargeCurrentA) } : {}),
+    ...(effectiveCellDischargeLimitA !== undefined ? { cellMaxDischargeCurrentA: effectiveCellDischargeLimitA } : {}),
     ...(optionalPositiveNumber(cellMaxChargeCurrentA) !== undefined ? { cellMaxChargeCurrentA: optionalPositiveNumber(cellMaxChargeCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsContinuousCurrentA) !== undefined ? { bmsContinuousCurrentA: optionalPositiveNumber(bmsContinuousCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsPeakCurrentA) !== undefined ? { bmsPeakCurrentA: optionalPositiveNumber(bmsPeakCurrentA) } : {}),
@@ -1077,6 +1090,11 @@ export default function App() {
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-10">Courant max. cellule (A)</label>
                     <input id="voltcraft-field-10" type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-cell-discharge-rate">Décharge continue cellule (C)</label>
+                    <input id="voltcraft-cell-discharge-rate" type="number" min="0.1" step="0.1" placeholder="Fiche fabricant" value={cellMaxDischargeRateC} onChange={(e) => setCellMaxDischargeRateC(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <p className="mt-1 text-[10px] text-slate-500">Courant calculé : capacité cellule (Ah) × taux C. Si les deux limites sont saisies, la plus faible est retenue.</p>
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-25">Courant max. charge cellule (A)</label>
