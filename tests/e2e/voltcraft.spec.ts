@@ -281,7 +281,8 @@ test('applique le rendement système choisi au courant et à l’autonomie', asy
   await page.getByLabel('Rendement système estimé (%)').fill('80');
   await expect(currentCard).toContainText('4.17 A');
   await expect(usableEnergy).toContainText('5.92 Wh');
-  await expect(page.getByText('36min')).toBeVisible();
+  const autonomyCard = page.locator('article').filter({ hasText: 'Autonomie estimée' });
+  await expect(autonomyCard).toContainText('36min');
 
   await page.getByRole('button', { name: 'Réinitialiser la simulation' }).click();
   await expect(page.getByLabel('Rendement système estimé (%)')).toHaveValue('90');
