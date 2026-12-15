@@ -30,7 +30,7 @@ import {
   Calculator
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { calculateAutonomy, calculateBatteryPack, calculateConverter } from './calculators/electrical';
+import { calculateAutonomy, calculateBatteryPack, calculateCable, calculateConverter, calculateFuseRange } from './calculators/electrical';
 
 interface BatteryPreset {
   id: string;
@@ -195,6 +195,12 @@ export default function App() {
   const [animMode, setAnimMode] = useState<'discharge' | 'charge' | 'off'>('discharge');
   const [boostTargetVoltage, setBoostTargetVoltage] = useState<number>(12);
   const [boostEfficiency, setBoostEfficiency] = useState<number>(88);
+  const [cableLengthM, setCableLengthM] = useState<string>('1');
+  const [cableSectionMm2, setCableSectionMm2] = useState<string>('4');
+  const [cableConductor, setCableConductor] = useState<'copper' | 'aluminium'>('copper');
+  const [cableMaxDropPercent, setCableMaxDropPercent] = useState<number>(3);
+  const [cableAmpacityA, setCableAmpacityA] = useState<string>('');
+  const [equipmentMaxFuseA, setEquipmentMaxFuseA] = useState<string>('');
   const [copiedNotification, setCopiedNotification] = useState<boolean>(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -305,20 +311,28 @@ export default function App() {
 
   const isOver24VLimit = nominalTotalVoltage > 25.6;
 
-  const getRecommendedCableSection = (current: number) => {
-    if (current <= 10) return { section: 1.5, awg: '14 AWG' };
-    if (current <= 16) return { section: 2.5, awg: '12 AWG' };
-    if (current <= 25) return { section: 4.0, awg: '10 AWG' };
-    if (current <= 35) return { section: 6.0, awg: '10-8 AWG' };
-    if (current <= 50) return { section: 10.0, awg: '7-6 AWG' };
-    if (current <= 80) return { section: 16.0, awg: '5-4 AWG' };
-    if (current <= 120) return { section: 25.0, awg: '3-2 AWG' };
-    if (current <= 160) return { section: 35.0, awg: '2-1 AWG' };
-    return { section: 50.0, awg: '1/0 AWG' };
-  };
-
-  const cableInfo = getRecommendedCableSection(loadCurrent);
-  const recommendedFuse = Math.ceil(loadCurrent * 1.25 / 5) * 5;
+  const cableLengthValue = Number(cableLengthM);
+  const cableSectionValue = Number(cableSectionMm2);
+  const cableAmpacityValue = cableAmpacityA.trim() ? Number(cableAmpacityA) : undefined;
+  const equipmentFuseLimitValue = equipmentMaxFuseA.trim() ? Number(equipmentMaxFuseA) : undefined;
+  const cableInputsValid = Number.isFinite(cableLengthValue) && cableLengthValue > 0 &&
+    Number.isFinite(cableSectionValue) && cableSectionValue > 0 &&
+    (cableAmpacityValue === undefined || (Number.isFinite(cableAmpacityValue) && cableAmpacityValue > 0)) &&
+    (equipmentFuseLimitValue === undefined || (Number.isFinite(equipmentFuseLimitValue) && equipmentFuseLimitValue > 0));
+  const cableCalculation = loadCurrent > 0 && cableInputsValid
+    ? calculateCable({
+        currentA: loadCurrent,
+        oneWayLengthM: cableLengthValue,
+        crossSectionMm2: cableSectionValue,
+        voltageV: nominalTotalVoltage,
+        maxDropPercent: cableMaxDropPercent,
+        conductor: cableConductor,
+        ...(cableAmpacityValue !== undefined ? { maxAmpacityA: cableAmpacityValue } : {}),
+      })
+    : null;
+  const fuseCalculation = loadCurrent > 0 && cableInputsValid
+    ? calculateFuseRange(loadCurrent, equipmentFuseLimitValue, cableAmpacityValue)
+    : null;
 
   const getBmsRecommendation = () => {
     if (chemistry.includes('Plomb') || chemistry.includes('6V')) {
@@ -862,7 +876,86 @@ export default function App() {
                   </div>
                 )}
               </div>
-            </div>
+
+              {/* CABLE AND FUSE PRE-DIMENSIONING */}
+              {(mobileTab === 'all' || mobileTab === 'config') && (
+              <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                <div className="border-b border-slate-800 pb-3">
+                  <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                    <Zap className="w-4 h-4" /> 3. Câble et protection électrique
+                  </h2>
+                  <p className="text-[11px] text-slate-400 mt-1">Pré-dimensionnement selon le courant de charge calculé : {loadCurrent.toFixed(2)} A.</p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <label className="block text-slate-300 mb-1">Longueur aller (m)</label>
+                    <input type="number" min="0.1" step="0.1" value={cableLengthM} onChange={(e) => setCableLengthM(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Section (mm²)</label>
+                    <input type="number" min="0.5" step="0.5" value={cableSectionMm2} onChange={(e) => setCableSectionMm2(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Conducteur</label>
+                    <select value={cableConductor} onChange={(e) => setCableConductor(e.target.value as 'copper' | 'aluminium')} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                      <option value="copper">Cuivre</option>
+                      <option value="aluminium">Aluminium</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Chute max. (%)</label>
+                    <select value={cableMaxDropPercent} onChange={(e) => setCableMaxDropPercent(Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                      <option value={2}>2 %</option>
+                      <option value={3}>3 %</option>
+                      <option value={5}>5 %</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Ampacité vérifiée (A)</label>
+                    <input type="number" min="0.1" step="1" placeholder="Fiche câble / installation" value={cableAmpacityA} onChange={(e) => setCableAmpacityA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Fusible max. fabricant (A)</label>
+                    <input type="number" min="0.1" step="1" placeholder="Optionnel" value={equipmentMaxFuseA} onChange={(e) => setEquipmentMaxFuseA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                  </div>
+                </div>
+
+                {loadCurrent <= 0 ? (
+                  <p className="text-xs text-slate-400 bg-slate-950 rounded-xl p-3">Active au moins un appareil pour calculer le courant et la chute de tension.</p>
+                ) : !cableInputsValid ? (
+                  <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">Vérifie les valeurs saisies : elles doivent être numériques et strictement positives.</p>
+                ) : cableCalculation && fuseCalculation ? (
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <span className="block text-[10px] text-slate-400">Chute de tension</span>
+                        <strong className="text-base text-white">{cableCalculation.voltageDropV.toFixed(3)} V</strong>
+                        <span className={`block text-[10px] ${cableCalculation.meetsVoltageDrop ? 'text-emerald-400' : 'text-amber-400'}`}>{cableCalculation.voltageDropPercent.toFixed(2)} % · {cableCalculation.meetsVoltageDrop ? 'Dans le seuil' : 'Seuil dépassé'}</span>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <span className="block text-[10px] text-slate-400">Pertes estimées</span>
+                        <strong className="text-base text-white">{cableCalculation.estimatedLossW.toFixed(2)} W</strong>
+                        <span className="block text-[10px] text-slate-400">À 20 °C, hors connexions</span>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <span className="block text-[10px] text-slate-400">Ampacité</span>
+                        <strong className="text-base text-white">{cableCalculation.meetsAmpacity === null ? 'Inconnue' : cableCalculation.meetsAmpacity ? 'Conforme' : 'Dépassée'}</strong>
+                        <span className="block text-[10px] text-slate-400">{cableAmpacityValue === undefined ? 'À vérifier sur fiche fabricant' : `Limite saisie : ${cableAmpacityValue} A`}</span>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <span className="block text-[10px] text-slate-400">Fusible théorique min.</span>
+                        <strong className="text-base text-white">{fuseCalculation.minimumStandardRatingA === null ? 'Hors plage' : `${fuseCalculation.minimumStandardRatingA} A`}</strong>
+                        <span className={`block text-[10px] ${fuseCalculation.compatible === true ? 'text-emerald-400' : fuseCalculation.compatible === false ? 'text-rose-400' : 'text-amber-400'}`}>{fuseCalculation.compatible === true ? 'Limites saisies compatibles' : fuseCalculation.compatible === false ? 'Limite connue dépassée' : 'Compatibilité non vérifiée'}</span>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 leading-relaxed">
+                      {fuseCalculation.warning} Une section suffisante en chute de tension ne garantit pas son ampacité. Renseigne une ampacité issue de la fiche du câble et de ses conditions réelles de pose. Ce calcul ne remplace pas une vérification normative.
+                    </p>
+                  </>
+                ) : null}
+              </section>
+              )}
 
             {/* RIGHT PANEL: RESULTS, CHARTS, COST ESTIMATION & SVG DIAGRAM */}
             <div className={`lg:col-span-7 space-y-5 ${mobileTab === 'config' ? 'hidden lg:block' : ''}`}>
