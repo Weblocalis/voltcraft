@@ -1153,11 +1153,11 @@ export default function App() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-15">Longueur aller (m)</label>
-                    <input id="voltcraft-field-15" type="number" min="0.1" step="0.1" value={cableLengthM} onChange={(e) => setCableLengthM(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <input id="voltcraft-field-15" type="number" min="0.1" max="1000" step="0.1" value={cableLengthM} onChange={(e) => setCableLengthM(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-16">Section (mm²)</label>
-                    <input id="voltcraft-field-16" type="number" min="0.5" step="0.5" value={cableSectionMm2} onChange={(e) => setCableSectionMm2(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <input id="voltcraft-field-16" type="number" min="0.5" max="10000" step="0.5" value={cableSectionMm2} onChange={(e) => setCableSectionMm2(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-17">Conducteur</label>
@@ -1176,11 +1176,11 @@ export default function App() {
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-19">Ampacité vérifiée (A)</label>
-                    <input id="voltcraft-field-19" type="number" min="0.1" step="1" placeholder="Fiche câble / installation" value={cableAmpacityA} onChange={(e) => setCableAmpacityA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <input id="voltcraft-field-19" type="number" min="0.1" max="1000000" step="1" placeholder="Fiche câble / installation" value={cableAmpacityA} onChange={(e) => setCableAmpacityA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-20">Fusible max. fabricant (A)</label>
-                    <input id="voltcraft-field-20" type="number" min="0.1" step="1" placeholder="Optionnel" value={equipmentMaxFuseA} onChange={(e) => setEquipmentMaxFuseA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <input id="voltcraft-field-20" type="number" min="0.1" max="1000000" step="1" placeholder="Optionnel" value={equipmentMaxFuseA} onChange={(e) => setEquipmentMaxFuseA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                 </div>
 
