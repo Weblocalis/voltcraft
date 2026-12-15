@@ -34,10 +34,29 @@ test("cable ampacity is unknown when installation limit is not supplied", () => 
   assert.equal(result.meetsAmpacity, null);
 });
 
-test("fuse helper reports equipment limit conflicts", () => {
-  const result = calculateFuseRange(18, 20);
-  assert.equal(result.minimumStandardRatingA, 25);
-  assert.equal(result.compatible, false);
+test("fuse helper refuses validation without verified cable ampacity", () => {
+  const result = calculateFuseRange(10);
+  assert.equal(result.minimumStandardRatingA, 15);
+  assert.equal(result.compatible, null);
+  assert.equal(result.ampacityVerified, false);
+});
+
+test("fuse helper rejects a rating above cable ampacity or equipment limit", () => {
+  const equipmentConflict = calculateFuseRange(18, 20, 40);
+  assert.equal(equipmentConflict.minimumStandardRatingA, 25);
+  assert.equal(equipmentConflict.compatible, false);
+
+  const cableConflict = calculateFuseRange(10, 30, 10);
+  assert.equal(cableConflict.minimumStandardRatingA, 15);
+  assert.equal(cableConflict.compatible, false);
+});
+
+test("fuse helper validates only when cable ampacity is supplied and limits allow it", () => {
+  const result = calculateFuseRange(10, 20, 20);
+  assert.equal(result.minimumStandardRatingA, 15);
+  assert.equal(result.maximumPermittedRatingA, 20);
+  assert.equal(result.compatible, true);
+  assert.equal(result.ampacityVerified, true);
 });
 
 test("BMS checks cell-group continuous discharge capability", () => {
