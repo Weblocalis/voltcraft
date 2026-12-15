@@ -1,6 +1,6 @@
 {
-  "name": "Simulateur de Batteries S/P",
-  "description": "Simulateur intuitif de montage de batteries (Série / Parallèle) jusqu'à 24V avec schémas SVG interactifs et calculs de sécurité.",
+  "name": "VoltCraft – Simulateur et dimensionnement de batteries",
+  "description": "Simulateur de pré-dimensionnement de packs batteries en série et parallèle : tension, capacité, énergie, autonomie, compatibilité BMS, câbles, fusibles et convertisseurs DC-DC.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }
