@@ -2,10 +2,10 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {defineConfig} from 'vite';
 import {fileURLToPath} from 'node:url';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
-import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
