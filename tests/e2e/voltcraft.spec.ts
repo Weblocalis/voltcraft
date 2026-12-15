@@ -88,6 +88,7 @@ test('configure et valide la plage de tension du profil personnalisé', async ({
 
   await expect(page.getByRole('alert').first()).toContainText('Plage de tension invalide');
   await expect(page.getByText('Calcul câble et fusible suspendu')).toBeVisible();
+  await expect(page.getByText('Profil de décharge suspendu')).toBeVisible();
 
   await page.getByLabel('Tension maximale par élément (V)').fill('14');
   await expect(page.getByRole('alert')).toHaveCount(0);
