@@ -65,6 +65,13 @@ const finiteResult = (value: number, name: string): number => {
   return value;
 };
 
+const safeIntegerResult = (value: number, name: string): number => {
+  if (!Number.isSafeInteger(value)) {
+    throw new RangeError(`${name} must be a safe integer`);
+  }
+  return value;
+};
+
 const clampPercent = (value: number, name: string): void => {
   if (!Number.isFinite(value) || value <= 0 || value > 100) {
     throw new RangeError(`${name} must be greater than 0 and at most 100`);
@@ -99,7 +106,7 @@ export function calculateBatteryPack(input: BatteryPackInput): BatteryPackResult
   const capacityAh = input.cellCapacityAh * input.parallel;
   const energyWh = finiteResult(nominalVoltage * capacityAh, "battery energy");
   const usableEnergyWh = finiteResult(energyWh * (dod / 100), "usable battery energy");
-  const totalCells = finiteResult(input.series * input.parallel, "total cell count");
+  const totalCells = safeIntegerResult(input.series * input.parallel, "total cell count");
   return {
     nominalVoltage,
     capacityAh,
