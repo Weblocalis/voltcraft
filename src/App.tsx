@@ -1421,7 +1421,8 @@ export default function App() {
                   <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700 text-xs">
                     <button
                       onClick={() => setAnimMode('discharge')}
-                      className={`px-3 py-1 rounded-md transition-all font-medium flex items-center gap-1 ${
+                      aria-pressed={animMode === 'discharge'}
+                      className={`min-h-10 px-3 py-1 rounded-md transition-all font-medium flex items-center gap-1 ${
                         animMode === 'discharge' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-300'
                       }`}
                     >
@@ -1429,7 +1430,8 @@ export default function App() {
                     </button>
                     <button
                       onClick={() => setAnimMode('charge')}
-                      className={`px-3 py-1 rounded-md transition-all font-medium flex items-center gap-1 ${
+                      aria-pressed={animMode === 'charge'}
+                      className={`min-h-10 px-3 py-1 rounded-md transition-all font-medium flex items-center gap-1 ${
                         animMode === 'charge' ? 'bg-amber-500 text-slate-950 font-bold shadow' : 'text-slate-300'
                       }`}
                     >
@@ -1437,7 +1439,8 @@ export default function App() {
                     </button>
                     <button
                       onClick={() => setAnimMode('off')}
-                      className={`px-3 py-1 rounded-md transition-all font-medium ${
+                      aria-pressed={animMode === 'off'}
+                      className={`min-h-10 px-3 py-1 rounded-md transition-all font-medium ${
                         animMode === 'off' ? 'bg-slate-700 text-white font-bold shadow' : 'text-slate-400'
                       }`}
                     >
@@ -1457,8 +1460,8 @@ export default function App() {
                       <span>Rail Positif (+) Rouge</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-slate-500 inline-block shadow"></span>
-                      <span>Rail Négatif (-) Gris</span>
+                      <span className="w-3 h-3 rounded-full bg-sky-500 inline-block shadow"></span>
+                      <span>Rail négatif / sortie (-) Bleu</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-4 h-2 bg-amber-400 rounded-sm inline-block opacity-90"></span>
@@ -1468,17 +1471,17 @@ export default function App() {
                 </div>
 
                 {/* SVG Container */}
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-2 sm:p-4 overflow-auto max-h-[500px] sm:max-h-[580px] flex items-center justify-center relative shadow-inner w-full touch-pan-x touch-pan-y">
+                <div role="region" aria-label="Schéma électrique défilant" tabIndex={0} className="bg-slate-950 border border-slate-800 rounded-xl p-2 sm:p-4 overflow-auto max-h-[500px] sm:max-h-[580px] flex items-start justify-start relative shadow-inner w-full touch-pan-x touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500">
                   
-                  <div className="w-full flex justify-center items-center overflow-x-auto py-2">
+                  <div className="w-max min-w-full flex justify-start items-start py-2">
                     <svg
                       role="img"
                       aria-label={`Schéma de principe d'un pack de batteries ${seriesCount} en série et ${parallelCount} en parallèle, tension nominale ${nominalTotalVoltage} volts.`}
                       ref={svgRef}
                       width={Math.max(620, parallelCount * (isCylindricalView ? 65 : 120) + 180)}
-                      height={Math.max(420, seriesCount * (isCylindricalView ? 120 : 85) + 140)}
+                      height={Math.max(420, seriesCount * (isCylindricalView ? 141 : 83) + 120)}
                       viewBox={`0 0 ${Math.max(620, parallelCount * (isCylindricalView ? 65 : 120) + 180)} ${Math.max(420, seriesCount * (isCylindricalView ? 120 : 85) + 140)}`}
-                      className="font-sans select-none max-w-full h-auto"
+                      className="font-sans select-none max-w-none h-auto shrink-0"
                       style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'center', transition: 'transform 0.2s ease' }}
                     >
                       <defs>
