@@ -1132,6 +1132,7 @@ export default function App() {
                 ) : null}
               </section>
               )}
+              </div>
 
             {/* RIGHT PANEL: RESULTS, CHARTS, COST ESTIMATION & SVG DIAGRAM */}
             <div className={`lg:col-span-7 space-y-5 ${mobileTab === 'config' ? 'hidden lg:block' : ''}`}>
