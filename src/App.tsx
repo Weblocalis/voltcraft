@@ -1397,12 +1397,16 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <LineChartIcon className="w-4 h-4" /> Profil indicatif de décharge
                   </h2>
-                  <span className="text-[11px] text-slate-400 font-mono">{curveMaxTotalVoltage}V → {curveMinTotalVoltage}V</span>
+                  <span className="text-[11px] text-slate-400 font-mono">{voltageRangeValid ? `${curveMaxTotalVoltage}V → ${curveMinTotalVoltage}V` : 'Plage à corriger'}</span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
-                  Illustration théorique par interpolation entre les tensions minimale et maximale. Ce profil ne provient pas d’une courbe constructeur et ne prédit pas la tension réelle sous charge.
+                  {voltageRangeValid
+                    ? 'Illustration théorique par interpolation entre les tensions minimale et maximale. Ce profil ne provient pas d’une courbe constructeur et ne prédit pas la tension réelle sous charge.'
+                    : 'Courbe indisponible : corrige la plage de tension minimale, nominale et maximale dans le profil personnalisé.'}
                 </p>
 
+                {voltageRangeValid ? (
+                <>
                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 pt-4 h-[250px] sm:h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={dischargeData} margin={{ top: 10, right: 15, left: -10, bottom: 5 }}>
@@ -1441,6 +1445,12 @@ export default function App() {
                   <span>Pleine charge : {curveMaxTotalVoltage}V &bull; Coupure basse : {curveMinTotalVoltage}V</span>
                   <span className="text-cyan-400 font-medium">Décharge sous {loadPowerWatts}W</span>
                 </div>
+                </>
+                ) : (
+                  <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                    Profil de décharge suspendu tant que la plage de tension n'est pas valide.
+                  </p>
+                )}
               </div>
               )}
 
