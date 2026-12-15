@@ -653,6 +653,7 @@ export default function App() {
                     <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700 text-xs">
                       <button
                         onClick={() => setIsCylindricalView(true)}
+                        aria-pressed={isCylindricalView}
                         className={`px-2.5 py-1 rounded-md transition-all font-medium ${
                           isCylindricalView ? 'bg-cyan-500 text-slate-950 shadow' : 'text-slate-300'
                         }`}
@@ -661,6 +662,7 @@ export default function App() {
                       </button>
                       <button
                         onClick={() => setIsCylindricalView(false)}
+                        aria-pressed={!isCylindricalView}
                         className={`px-2.5 py-1 rounded-md transition-all font-medium ${
                           !isCylindricalView ? 'bg-cyan-500 text-slate-950 shadow' : 'text-slate-300'
                         }`}
@@ -737,12 +739,15 @@ export default function App() {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setSeriesCount(Math.max(1, seriesCount - 1))}
-                      className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation"
+                      aria-label="Diminuer le nombre de groupes en série"
+                      disabled={seriesCount <= 1}
+                      className="min-h-11 min-w-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       -
                     </button>
                     <input
                       type="range"
+                      aria-label="Nombre de groupes en série"
                       min="1"
                       max="8"
                       value={seriesCount}
@@ -751,6 +756,8 @@ export default function App() {
                     />
                     <button
                       onClick={() => setSeriesCount(Math.min(8, seriesCount + 1))}
+                      aria-label="Augmenter le nombre de groupes en série"
+                      disabled={seriesCount >= 8}
                       className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation"
                     >
                       +
@@ -773,12 +780,15 @@ export default function App() {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setParallelCount(Math.max(1, parallelCount - 1))}
+                      aria-label="Diminuer le nombre de branches en parallèle"
+                      disabled={parallelCount <= 1}
                       className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation"
                     >
                       -
                     </button>
                     <input
                       type="range"
+                      aria-label="Nombre de branches en parallèle"
                       min="1"
                       max="10"
                       value={parallelCount}
@@ -787,6 +797,8 @@ export default function App() {
                     />
                     <button
                       onClick={() => setParallelCount(Math.min(10, parallelCount + 1))}
+                      aria-label="Augmenter le nombre de branches en parallèle"
+                      disabled={parallelCount >= 10}
                       className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation"
                     >
                       +
@@ -820,6 +832,8 @@ export default function App() {
                         <div className="flex items-center gap-2.5 flex-1 min-w-0">
                           <button
                             onClick={() => toggleDevice(device.id)}
+                            aria-label={`${device.enabled && device.quantity > 0 ? 'Désactiver' : 'Activer'} ${device.name}`}
+                            aria-pressed={device.enabled && device.quantity > 0}
                             className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0 ${
                               device.enabled && device.quantity > 0 
                                 ? 'bg-cyan-500 border-cyan-400 text-slate-950' 
@@ -840,6 +854,7 @@ export default function App() {
                           <div className="flex items-center gap-1 bg-slate-900 px-2 py-1 rounded-lg border border-slate-700/80">
                             <input
                               type="number"
+                              aria-label={`Puissance unitaire de ${device.name} en watts`}
                               min="1"
                               max="2000"
                               value={device.watts}
@@ -852,6 +867,8 @@ export default function App() {
                           <div className="flex items-center bg-slate-900 rounded-lg border border-slate-700/80 overflow-hidden">
                             <button
                               onClick={() => updateDeviceQuantity(device.id, device.quantity - 1)}
+                              aria-label={`Diminuer la quantité de ${device.name}`}
+                              disabled={device.quantity <= 0}
                               className="px-2 py-1 hover:bg-slate-800 text-slate-300 text-xs font-bold transition-colors"
                             >
                               -
@@ -859,6 +876,7 @@ export default function App() {
                             <span className="w-6 text-center text-xs font-bold text-white font-mono">{device.quantity}</span>
                             <button
                               onClick={() => updateDeviceQuantity(device.id, device.quantity + 1)}
+                              aria-label={`Augmenter la quantité de ${device.name}`}
                               className="px-2 py-1 hover:bg-slate-800 text-slate-300 text-xs font-bold transition-colors"
                             >
                               +
@@ -869,16 +887,18 @@ export default function App() {
                     ))}
                   </div>
 
-                  <form onSubmit={handleAddCustomDevice} className="pt-2 flex gap-2">
+                  <form onSubmit={handleAddCustomDevice} className="pt-2 grid grid-cols-[minmax(0,1fr)_5rem_auto] gap-2">
                     <input
                       type="text"
-                      placeholder="Autre appareil..."
+                      aria-label="Nom du nouvel appareil"
+                      placeholder="Nom de l'appareil"
                       value={newDeviceName}
                       onChange={(e) => setNewDeviceName(e.target.value)}
                       className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                     />
                     <input
                       type="number"
+                      aria-label="Puissance du nouvel appareil en watts"
                       min="1"
                       max="1000"
                       value={newDeviceWatts}
@@ -887,7 +907,8 @@ export default function App() {
                     />
                     <button
                       type="submit"
-                      className="bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
+                      aria-label="Ajouter l'appareil à la simulation"
+                      className="min-h-10 bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5 stroke-[3]" /> Ajouter
                     </button>
