@@ -149,3 +149,20 @@ test('reste utilisable sur mobile et permet de consulter le schéma et la courbe
 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
+
+
+test('reste accessible hors ligne après son premier chargement', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+  await context.setOffline(true);
+  await page.reload();
+
+  await expect(page.locator('#root')).not.toBeEmpty();
+  await expect(page).toHaveTitle(/VoltCraft/i);
+});
