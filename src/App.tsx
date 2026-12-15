@@ -213,6 +213,12 @@ export default function App() {
   // Handle Preset Change
   const handlePresetChange = (presetId: string) => {
     setSelectedPresetId(presetId);
+    setBmsChemistry('');
+    setBmsSeriesCount('');
+    setBmsContinuousCurrentA('');
+    setBmsPeakCurrentA('');
+    setBmsPeakDemandA('');
+    setCellMaxDischargeCurrentA('');
     const found = PRESETS.find(p => p.id === presetId);
     if (found) {
       setUnitVoltage(found.nominalVoltage);
@@ -914,7 +920,7 @@ export default function App() {
                     <input type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Courant continu demandé</span>
                     <strong className="text-base text-white">{loadCurrent.toFixed(2)} A</strong>
@@ -925,8 +931,16 @@ export default function App() {
                     <span className="block text-[10px] text-slate-400">{parallelCount}P × courant cellule</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Limite cellules continu</span>
+                    <strong className="text-base text-white">{bmsCalculation.withinCellContinuousLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellContinuousLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Limite BMS continu</span>
                     <strong className="text-base text-white">{bmsCalculation.withinBmsContinuousLimit === null ? 'Non vérifiée' : bmsCalculation.withinBmsContinuousLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Limite BMS en pointe</span>
+                    <strong className="text-base text-white">{bmsCalculation.withinBmsPeakLimit === null ? 'Non vérifiée' : bmsCalculation.withinBmsPeakLimit ? 'Dans la limite' : 'Dépassée'}</strong>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Compatibilité BMS</span>
