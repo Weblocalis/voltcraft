@@ -202,29 +202,49 @@ export function calculateBms(input: {
     : input.cellMaxDischargeCurrentA * input.parallel;
   const hasPackVoltageRange = input.packMinVoltageV !== undefined && input.packMaxVoltageV !== undefined;
   const hasBmsVoltageRange = input.bmsMinVoltageV !== undefined && input.bmsMaxVoltageV !== undefined;
+  const withinCellContinuousLimit = cellGroupMaxCurrentA === null ? null : input.loadCurrentA <= cellGroupMaxCurrentA;
+  const withinBmsContinuousLimit = input.bmsContinuousCurrentA === undefined ? null : input.loadCurrentA <= input.bmsContinuousCurrentA;
+  const withinBmsPeakLimit = input.peakDemandA === undefined || input.bmsPeakCurrentA === undefined
+    ? null
+    : input.peakDemandA <= input.bmsPeakCurrentA;
+  const withinBmsChargeLimit = input.chargeCurrentDemandA === undefined || input.bmsMaxChargeCurrentA === undefined
+    ? null
+    : input.chargeCurrentDemandA <= input.bmsMaxChargeCurrentA;
+  const voltageRangeCompatible = !hasPackVoltageRange || !hasBmsVoltageRange
+    ? null
+    : (input.bmsMinVoltageV as number) <= (input.packMinVoltageV as number) &&
+      (input.bmsMaxVoltageV as number) >= (input.packMaxVoltageV as number);
+  const seriesCompatible = input.bmsSeries === undefined ? null : input.series === input.bmsSeries;
+  const chemistryCompatible = input.packChemistry === undefined || input.bmsChemistry === undefined
+    ? null
+    : input.packChemistry === input.bmsChemistry;
+  const compatibilityChecks = [
+    withinCellContinuousLimit,
+    withinBmsContinuousLimit,
+    withinBmsPeakLimit,
+    withinBmsChargeLimit,
+    voltageRangeCompatible,
+    seriesCompatible,
+    chemistryCompatible,
+  ];
+  const compatibility = compatibilityChecks.some((check) => check === false)
+    ? false
+    : compatibilityChecks.every((check) => check === true)
+      ? true
+      : null;
+
   return {
     continuousCurrentRequiredA: input.loadCurrentA,
     peakCurrentRequiredA: input.peakDemandA ?? null,
     cellGroupMaxCurrentA,
-    withinCellContinuousLimit: cellGroupMaxCurrentA === null ? null : input.loadCurrentA <= cellGroupMaxCurrentA,
-    withinBmsContinuousLimit: input.bmsContinuousCurrentA === undefined ? null : input.loadCurrentA <= input.bmsContinuousCurrentA,
-    withinBmsPeakLimit: input.peakDemandA === undefined || input.bmsPeakCurrentA === undefined
-      ? null
-      : input.peakDemandA <= input.bmsPeakCurrentA,
-    withinBmsChargeLimit: input.chargeCurrentDemandA === undefined || input.bmsMaxChargeCurrentA === undefined
-      ? null
-      : input.chargeCurrentDemandA <= input.bmsMaxChargeCurrentA,
-    voltageRangeCompatible: !hasPackVoltageRange || !hasBmsVoltageRange
-      ? null
-      : (input.bmsMinVoltageV as number) <= (input.packMinVoltageV as number) &&
-        (input.bmsMaxVoltageV as number) >= (input.packMaxVoltageV as number),
-    seriesCompatible: input.bmsSeries === undefined ? null : input.series === input.bmsSeries,
-    chemistryCompatible: input.packChemistry === undefined || input.bmsChemistry === undefined
-      ? null
-      : input.packChemistry === input.bmsChemistry,
-    compatibility: input.bmsSeries === undefined || input.packChemistry === undefined || input.bmsChemistry === undefined
-      ? null
-      : input.series === input.bmsSeries && input.packChemistry === input.bmsChemistry,
+    withinCellContinuousLimit,
+    withinBmsContinuousLimit,
+    withinBmsPeakLimit,
+    withinBmsChargeLimit,
+    voltageRangeCompatible,
+    seriesCompatible,
+    chemistryCompatible,
+    compatibility,
     warning: "Vérifier la durée de pointe, le courant de charge admissible des cellules, les seuils de coupure par cellule, la température, l'équilibrage et les protections selon les fiches fabricants.",
   };
 }
