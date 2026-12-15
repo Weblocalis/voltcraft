@@ -375,5 +375,5 @@ test('adapte les libellés aux cellules et aux batteries monoblocs', async ({ pa
   await expect(page.getByLabel('Courant max. charge batterie (A)')).toBeVisible();
 
   await preset.selectOption('battery_6v');
-  await expect(page.getByText('2 batteries', { exact: true })).toBeVisible();
+  await expect(page.getByText(/2 batteries ×/)).toBeVisible();
 });
