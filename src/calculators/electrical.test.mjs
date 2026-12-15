@@ -84,6 +84,7 @@ test("BMS checks parallel cell capability and manufacturer limits without inferr
   assert.equal(result.withinBmsPeakLimit, true);
   assert.equal(result.seriesCompatible, true);
   assert.equal(result.chemistryCompatible, true);
+  assert.equal(result.compatibility, true);
   assert.equal(result.peakCurrentRequiredA, 70);
 });
 
@@ -103,11 +104,11 @@ test("BMS overall compatibility fails when a known voltage or current limit is e
     bmsMaxChargeCurrentA: 20,
     packMinVoltageV: 10,
     packMaxVoltageV: 14.6,
-    bmsMinVoltageV: 9,
+    bmsMinVoltageV: 11,
     bmsMaxVoltageV: 15,
   });
   assert.equal(result.withinBmsContinuousLimit, false);
-  assert.equal(result.voltageRangeCompatible, true);
+  assert.equal(result.voltageRangeCompatible, false);
   assert.equal(result.compatibility, false);
 });
 
