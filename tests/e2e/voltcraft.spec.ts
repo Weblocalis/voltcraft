@@ -241,3 +241,25 @@ test('reste accessible hors ligne après son premier chargement', async ({ page,
   await expect(page.locator('#root')).not.toBeEmpty();
   await expect(page).toHaveTitle(/VoltCraft/i);
 });
+
+test('borne les saisies numériques extrêmes sans interrompre la simulation', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+
+  const capacityInput = page.getByLabel('Capacité (Ah)');
+  await capacityInput.fill('1e308');
+  await expect(capacityInput).toHaveValue('1000');
+  await expect(page.getByRole('heading', { name: 'Résultats de votre pack' })).toBeVisible();
+
+  const bmsCurrentInput = page.getByLabel('BMS continu max. (A)');
+  await bmsCurrentInput.fill('1e308');
+  await expect(page.getByRole('alert')).toContainText('valeurs BMS sont invalides');
+
+  const cableLengthInput = page.getByLabel('Longueur aller (m)');
+  await cableLengthInput.fill('1e308');
+  await expect(page.getByRole('alert')).toContainText('Valeurs hors limites');
+
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
