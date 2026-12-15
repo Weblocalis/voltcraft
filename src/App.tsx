@@ -687,7 +687,7 @@ export default function App() {
                   <div className="min-w-0">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-400">Configuration du système</p>
                     <h2 className="mt-1 text-base font-bold text-white sm:text-lg">Construisez votre pack batterie</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">{`Définissez la {`1 · ${unitLabel}`}, l’architecture et les équipements, puis vérifiez les protections.`}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-400">{`Définissez la ${unitLabel}, l’architecture et les équipements, puis vérifiez les protections.`}</p>
                   </div>
                   <span className="shrink-0 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-center">
                     <strong className="block text-sm font-bold text-cyan-300">{totalCells}</strong>
@@ -695,7 +695,7 @@ export default function App() {
                   </span>
                 </div>
                 <div className="mt-4 grid grid-cols-4 gap-1.5 text-center text-[10px] font-medium text-slate-400">
-                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2 text-cyan-300">${unitLabel}</span>
+                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2 text-cyan-300">{`1 · ${unitLabel}`}</span>
                   <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">2 · Pack</span>
                   <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">3 · Appareils</span>
                   <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">4 · Protections</span>
