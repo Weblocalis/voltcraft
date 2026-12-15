@@ -308,6 +308,11 @@ export default function App() {
   const nominalTotalVoltage = Number((unitVoltage * seriesCount).toFixed(2));
   const maxTotalVoltage = Number((maxVoltage * seriesCount).toFixed(2));
   const minTotalVoltage = Number((minVoltage * seriesCount).toFixed(2));
+  const voltageRangeValid = Number.isFinite(minVoltage) && Number.isFinite(unitVoltage) &&
+    Number.isFinite(maxVoltage) && minVoltage > 0 && minVoltage <= unitVoltage &&
+    unitVoltage <= maxVoltage;
+  const curveMinTotalVoltage = voltageRangeValid ? minTotalVoltage : nominalTotalVoltage;
+  const curveMaxTotalVoltage = voltageRangeValid ? maxTotalVoltage : nominalTotalVoltage;
   const batteryDepthOfDischarge = chemistry.includes('Plomb') || chemistry.includes('6V')
     ? 50
     : chemistry.includes('LiFePO4')
@@ -331,7 +336,9 @@ export default function App() {
   const loadPowerWatts = devices.reduce((sum, d) => sum + (d.enabled && d.quantity > 0 ? d.watts * d.quantity : 0), 0);
   const systemEfficiencyPercent = 90;
   const nominalLoadCurrent = calculateLoadCurrent(loadPowerWatts, nominalTotalVoltage, systemEfficiencyPercent);
-  const maxLoadCurrent = calculateLoadCurrent(loadPowerWatts, minTotalVoltage, systemEfficiencyPercent);
+  const maxLoadCurrent = voltageRangeValid
+    ? calculateLoadCurrent(loadPowerWatts, minTotalVoltage, systemEfficiencyPercent)
+    : 0;
 
   const isOver24VLimit = nominalTotalVoltage > 25.6;
   const optionalPositiveNumber = (value: string): number | undefined => {
@@ -374,8 +381,8 @@ export default function App() {
     ...(optionalPositiveNumber(bmsMaxChargeCurrentA) !== undefined ? { bmsMaxChargeCurrentA: optionalPositiveNumber(bmsMaxChargeCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsMinVoltageV) !== undefined ? { bmsMinVoltageV: optionalPositiveNumber(bmsMinVoltageV) } : {}),
     ...(optionalPositiveNumber(bmsMaxVoltageV) !== undefined ? { bmsMaxVoltageV: optionalPositiveNumber(bmsMaxVoltageV) } : {}),
-    packMinVoltageV: minTotalVoltage,
-    packMaxVoltageV: maxTotalVoltage,
+    packMinVoltageV: voltageRangeValid ? minTotalVoltage : nominalTotalVoltage,
+    packMaxVoltageV: voltageRangeValid ? maxTotalVoltage : nominalTotalVoltage,
   });
 
   const cableLengthValue = Number(cableLengthM);
@@ -402,7 +409,7 @@ export default function App() {
     : null;
 
   const boostOutputPower = loadPowerWatts;
-  const converterInputsValid = Number.isFinite(boostTargetVoltage) && boostTargetVoltage >= 3.3 &&
+  const converterInputsValid = voltageRangeValid && Number.isFinite(boostTargetVoltage) && boostTargetVoltage >= 3.3 &&
     boostTargetVoltage <= 48 && Number.isFinite(boostEfficiency) &&
     boostEfficiency >= 70 && boostEfficiency <= 98;
   const boostCalculation = boostOutputPower > 0 && minTotalVoltage > 0 && converterInputsValid
@@ -432,12 +439,12 @@ export default function App() {
       const timeHours = Number((pct * totalH).toFixed(2));
       
       // Strict interpolation between maxTotalVoltage and minTotalVoltage without exceeding limits
-      let v = maxTotalVoltage - (maxTotalVoltage - minTotalVoltage) * Math.pow(pct, 1.25);
-      if (pct === 0) v = maxTotalVoltage;
-      if (pct === 1) v = minTotalVoltage;
+      let v = curveMaxTotalVoltage - (curveMaxTotalVoltage - curveMinTotalVoltage) * Math.pow(pct, 1.25);
+      if (pct === 0) v = curveMaxTotalVoltage;
+      if (pct === 1) v = curveMinTotalVoltage;
       // Clamp strictly
-      if (v > maxTotalVoltage) v = maxTotalVoltage;
-      if (v < minTotalVoltage) v = minTotalVoltage;
+      if (v > curveMaxTotalVoltage) v = curveMaxTotalVoltage;
+      if (v < curveMinTotalVoltage) v = curveMinTotalVoltage;
 
       points.push({
         time: timeHours <= 1 ? `${Math.round(timeHours * 60)} min` : `${timeHours.toFixed(1)} h`,
@@ -446,7 +453,7 @@ export default function App() {
       });
     }
     return points;
-  }, [maxTotalVoltage, minTotalVoltage, totalHoursDecimal]);
+  }, [curveMaxTotalVoltage, curveMinTotalVoltage, totalHoursDecimal]);
 
   const handleReset = () => {
     handlePresetChange('li_ion_18650');
@@ -733,10 +740,22 @@ export default function App() {
                         max="24"
                         value={unitVoltage}
                         disabled={selectedPresetId !== 'custom'}
-                        onChange={(e) => setUnitVoltage(parseFloat(e.target.value) || 3.7)}
+                        onChange={(e) => setUnitVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 3.7)))}
                         className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       />
                     </div>
+                    {selectedPresetId === 'custom' && (
+                      <>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-26">Tension minimale par élément (V)</label>
+                          <input id="voltcraft-field-26" type="number" min="0.1" max="24" step="0.01" value={minVoltage} onChange={(e) => setMinVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 0.1)))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-27">Tension maximale par élément (V)</label>
+                          <input id="voltcraft-field-27" type="number" min="0.1" max="24" step="0.01" value={maxVoltage} onChange={(e) => setMaxVoltage(Math.min(24, Math.max(0.1, parseFloat(e.target.value) || 0.1)))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                        </div>
+                      </>
+                    )}
                     <div>
                       <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-03">
                         Capacité (Ah)
@@ -765,6 +784,11 @@ export default function App() {
                       />
                     </div>
                   </div>
+                  {!voltageRangeValid && (
+                    <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                      Plage de tension invalide : vérifie que la tension minimale est inférieure ou égale à la tension nominale, elle-même inférieure ou égale à la tension maximale. Les calculs dépendant de cette plage sont suspendus.
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -1049,11 +1073,13 @@ export default function App() {
                     Une ou plusieurs valeurs BMS sont invalides et ne sont pas prises en compte. Saisis des nombres strictement positifs et un entier pour les groupes série.
                   </p>
                 )}
+                {voltageRangeValid ? (
+                <>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Courant continu maximal estimé</span>
                     <strong className="text-base text-white">{maxLoadCurrent.toFixed(2)} A</strong>
-                    <span className="block text-[10px] text-slate-400">À {minTotalVoltage} V · nominal : {nominalLoadCurrent.toFixed(2)} A</span>
+                    <span className="block text-[10px] text-slate-400">À {curveMinTotalVoltage} V · nominal : {nominalLoadCurrent.toFixed(2)} A</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Limite cellules / groupe</span>
@@ -1084,7 +1110,7 @@ export default function App() {
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Plage de tension BMS</span>
                     <strong className="text-base text-white">{bmsCalculation.voltageRangeCompatible === null ? 'Non vérifiée' : bmsCalculation.voltageRangeCompatible ? 'Couverte' : 'Incompatible'}</strong>
-                    <span className="block text-[10px] text-slate-400">Pack : {minTotalVoltage}–{maxTotalVoltage} V</span>
+                    <span className="block text-[10px] text-slate-400">Pack : {curveMinTotalVoltage}–{curveMaxTotalVoltage} V</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Compatibilité globale BMS</span>
@@ -1094,6 +1120,12 @@ export default function App() {
                 <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 leading-relaxed">
                   {bmsCalculation.warning} Une valeur absente reste non vérifiée. Le courant continu suppose une charge à puissance constante et un rendement système de 90 %. Le courant de pointe doit être renseigné séparément : aucune marge arbitraire n'est appliquée.
                 </p>
+                </>
+                ) : (
+                  <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                    Vérification BMS suspendue : corrige d'abord la plage de tension de l'élément.
+                  </p>
+                )}
               </section>
               )}
 
@@ -1104,7 +1136,7 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <Zap className="w-4 h-4" /> 4. Câble et protection électrique
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-1">Pré-dimensionnement sur le courant maximal estimé à {minTotalVoltage} V : {maxLoadCurrent.toFixed(2)} A (nominal : {nominalLoadCurrent.toFixed(2)} A).</p>
+                  <p className="text-[11px] text-slate-400 mt-1">{voltageRangeValid ? `Pré-dimensionnement sur le courant maximal estimé à ${curveMinTotalVoltage} V : ${maxLoadCurrent.toFixed(2)} A (nominal : ${nominalLoadCurrent.toFixed(2)} A).` : 'Pré-dimensionnement suspendu : plage de tension invalide.'}</p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
@@ -1141,7 +1173,9 @@ export default function App() {
                   </div>
                 </div>
 
-                {maxLoadCurrent <= 0 ? (
+                {!voltageRangeValid ? (
+                  <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">Calcul câble et fusible suspendu : corrige d'abord la plage de tension de l'élément.</p>
+                ) : maxLoadCurrent <= 0 ? (
                   <p className="text-xs text-slate-400 bg-slate-950 rounded-xl p-3">Active au moins un appareil pour calculer le courant et la chute de tension.</p>
                 ) : !cableInputsValid ? (
                   <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">Vérifie les valeurs saisies : elles doivent être numériques et strictement positives.</p>
@@ -1197,7 +1231,7 @@ export default function App() {
                   <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
                     <p className="text-[11px] font-medium text-slate-400">Tension nominale</p>
                     <p className="flex items-baseline gap-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{nominalTotalVoltage}<span className="text-sm font-semibold text-cyan-400">V</span></p>
-                    <p className="text-[11px] leading-relaxed text-slate-400">{minTotalVoltage} à {maxTotalVoltage} V</p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">{voltageRangeValid ? `${curveMinTotalVoltage} à ${curveMaxTotalVoltage} V` : 'Plage à corriger'}</p>
                   </article>
                   <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
                     <p className="text-[11px] font-medium text-slate-400">Capacité totale</p>
@@ -1329,7 +1363,9 @@ export default function App() {
                     <span className="text-xs font-semibold text-slate-300">Dimensionnement théorique</span>
                     <span className="text-xs font-bold text-cyan-300 font-mono">{loadPowerWatts} W</span>
                   </div>
-                  {!converterInputsValid ? (
+                  {!voltageRangeValid ? (
+                    <p role="alert" className="text-[11px] text-amber-300">Calcul du convertisseur suspendu : corrige d'abord la plage de tension de l'élément.</p>
+                  ) : !converterInputsValid ? (
                     <p className="text-[11px] text-amber-300">Valeurs invalides : la tension cible doit être comprise entre 3,3 et 48 V et le rendement entre 70 et 98 %.</p>
                   ) : boostOutputPower <= 0 ? (
                     <p className="text-[11px] text-slate-400">Active au moins un appareil pour calculer les courants théoriques.</p>
@@ -1337,7 +1373,7 @@ export default function App() {
                     <>
                       <div className="grid grid-cols-2 gap-2 text-[11px]">
                         <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
-                          <span className="text-slate-400 block">Courant côté batterie à {minTotalVoltage} V</span>
+                          <span className="text-slate-400 block">Courant côté batterie à {curveMinTotalVoltage} V</span>
                           <strong className="text-white font-mono text-xs">{boostCalculation.inputCurrentA.toFixed(2)} A</strong>
                         </div>
                         <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
@@ -1361,12 +1397,16 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <LineChartIcon className="w-4 h-4" /> Profil indicatif de décharge
                   </h2>
-                  <span className="text-[11px] text-slate-400 font-mono">{maxTotalVoltage}V → {minTotalVoltage}V</span>
+                  <span className="text-[11px] text-slate-400 font-mono">{voltageRangeValid ? `${curveMaxTotalVoltage}V → ${curveMinTotalVoltage}V` : 'Plage à corriger'}</span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
-                  Illustration théorique par interpolation entre les tensions minimale et maximale. Ce profil ne provient pas d’une courbe constructeur et ne prédit pas la tension réelle sous charge.
+                  {voltageRangeValid
+                    ? 'Illustration théorique par interpolation entre les tensions minimale et maximale. Ce profil ne provient pas d’une courbe constructeur et ne prédit pas la tension réelle sous charge.'
+                    : 'Courbe indisponible : corrige la plage de tension minimale, nominale et maximale dans le profil personnalisé.'}
                 </p>
 
+                {voltageRangeValid ? (
+                <>
                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 pt-4 h-[250px] sm:h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={dischargeData} margin={{ top: 10, right: 15, left: -10, bottom: 5 }}>
@@ -1380,7 +1420,7 @@ export default function App() {
                       <YAxis 
                         stroke="#94a3b8" 
                         fontSize={11} 
-                        domain={[minTotalVoltage, maxTotalVoltage]} 
+                        domain={[curveMinTotalVoltage, curveMaxTotalVoltage]} 
                         tickLine={false}
                         allowDecimals={true}
                         tickFormatter={(val) => `${Number(val).toFixed(1)}V`}
@@ -1402,9 +1442,15 @@ export default function App() {
                   </ResponsiveContainer>
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-                  <span>Pleine charge : {maxTotalVoltage}V &bull; Coupure basse : {minTotalVoltage}V</span>
+                  <span>Pleine charge : {curveMaxTotalVoltage}V &bull; Coupure basse : {curveMinTotalVoltage}V</span>
                   <span className="text-cyan-400 font-medium">Décharge sous {loadPowerWatts}W</span>
                 </div>
+                </>
+                ) : (
+                  <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                    Profil de décharge suspendu tant que la plage de tension n'est pas valide.
+                  </p>
+                )}
               </div>
               )}
 
