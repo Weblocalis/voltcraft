@@ -113,20 +113,35 @@ export function calculateCable(input: CableInput): CableResult {
   };
 }
 
-export function calculateFuseRange(currentA: number, equipmentMaxFuseA?: number) {
+export function calculateFuseRange(
+  currentA: number,
+  equipmentMaxFuseA?: number,
+  cableAmpacityA?: number,
+) {
   finitePositive(currentA, "currentA");
   if (equipmentMaxFuseA !== undefined) finitePositive(equipmentMaxFuseA, "equipmentMaxFuseA");
+  if (cableAmpacityA !== undefined) finitePositive(cableAmpacityA, "cableAmpacityA");
+
   const designCurrentA = currentA * 1.25;
   const standardRatings = [1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 125, 150, 175, 200, 250, 300, 400, 500];
   const minimumStandardRatingA = standardRatings.find((rating) => rating >= designCurrentA) ?? null;
-  const maximumPermittedRatingA = equipmentMaxFuseA ?? null;
+  const limits = [equipmentMaxFuseA, cableAmpacityA].filter((value): value is number => value !== undefined);
+  const maximumPermittedRatingA = limits.length > 0 ? Math.min(...limits) : null;
+  const exceedsKnownLimit = minimumStandardRatingA !== null &&
+    maximumPermittedRatingA !== null &&
+    minimumStandardRatingA > maximumPermittedRatingA;
+
   return {
     designCurrentA,
     minimumStandardRatingA,
     maximumPermittedRatingA,
-    compatible: minimumStandardRatingA !== null &&
-      (maximumPermittedRatingA === null || minimumStandardRatingA <= maximumPermittedRatingA),
-    warning: "Le calibre final doit protéger le câble et respecter les prescriptions du fabricant. Vérifier le pouvoir de coupure et le courant de court-circuit.",
+    compatible: minimumStandardRatingA === null || exceedsKnownLimit
+      ? false
+      : cableAmpacityA === undefined
+        ? null
+        : true,
+    ampacityVerified: cableAmpacityA !== undefined,
+    warning: "Pré-dimensionnement uniquement : le calibre final doit protéger le conducteur, respecter les prescriptions du fabricant et le pouvoir de coupure requis. Vérifier le courant de court-circuit et les normes applicables.",
   };
 }
 
