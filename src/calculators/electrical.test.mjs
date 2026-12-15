@@ -65,6 +65,7 @@ test("BMS checks parallel cell capability and manufacturer limits without inferr
     parallel: 2,
     loadCurrentA: 30,
     cellMaxDischargeCurrentA: 20,
+    cellMaxChargeCurrentA: 10,
     bmsContinuousCurrentA: 40,
     bmsPeakCurrentA: 80,
     peakDemandA: 70,
@@ -82,6 +83,7 @@ test("BMS checks parallel cell capability and manufacturer limits without inferr
   assert.equal(result.withinCellContinuousLimit, true);
   assert.equal(result.withinBmsContinuousLimit, true);
   assert.equal(result.withinBmsPeakLimit, true);
+  assert.equal(result.withinCellChargeLimit, true);
   assert.equal(result.seriesCompatible, true);
   assert.equal(result.chemistryCompatible, true);
   assert.equal(result.compatibility, true);
