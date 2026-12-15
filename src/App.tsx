@@ -1079,7 +1079,7 @@ export default function App() {
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Courant continu maximal estimé</span>
                     <strong className="text-base text-white">{maxLoadCurrent.toFixed(2)} A</strong>
-                    <span className="block text-[10px] text-slate-400">À {minTotalVoltage} V · nominal : {nominalLoadCurrent.toFixed(2)} A</span>
+                    <span className="block text-[10px] text-slate-400">À {curveMinTotalVoltage} V · nominal : {nominalLoadCurrent.toFixed(2)} A</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Limite cellules / groupe</span>
@@ -1110,7 +1110,7 @@ export default function App() {
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Plage de tension BMS</span>
                     <strong className="text-base text-white">{bmsCalculation.voltageRangeCompatible === null ? 'Non vérifiée' : bmsCalculation.voltageRangeCompatible ? 'Couverte' : 'Incompatible'}</strong>
-                    <span className="block text-[10px] text-slate-400">Pack : {minTotalVoltage}–{maxTotalVoltage} V</span>
+                    <span className="block text-[10px] text-slate-400">Pack : {curveMinTotalVoltage}–{curveMaxTotalVoltage} V</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Compatibilité globale BMS</span>
@@ -1136,7 +1136,7 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <Zap className="w-4 h-4" /> 4. Câble et protection électrique
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-1">Pré-dimensionnement sur le courant maximal estimé à {minTotalVoltage} V : {maxLoadCurrent.toFixed(2)} A (nominal : {nominalLoadCurrent.toFixed(2)} A).</p>
+                  <p className="text-[11px] text-slate-400 mt-1">Pré-dimensionnement sur le courant maximal estimé à {curveMinTotalVoltage} V : {maxLoadCurrent.toFixed(2)} A (nominal : {nominalLoadCurrent.toFixed(2)} A).</p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
@@ -1231,7 +1231,7 @@ export default function App() {
                   <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
                     <p className="text-[11px] font-medium text-slate-400">Tension nominale</p>
                     <p className="flex items-baseline gap-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{nominalTotalVoltage}<span className="text-sm font-semibold text-cyan-400">V</span></p>
-                    <p className="text-[11px] leading-relaxed text-slate-400">{minTotalVoltage} à {maxTotalVoltage} V</p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">{curveMinTotalVoltage} à {curveMaxTotalVoltage} V</p>
                   </article>
                   <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
                     <p className="text-[11px] font-medium text-slate-400">Capacité totale</p>
@@ -1373,7 +1373,7 @@ export default function App() {
                     <>
                       <div className="grid grid-cols-2 gap-2 text-[11px]">
                         <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
-                          <span className="text-slate-400 block">Courant côté batterie à {minTotalVoltage} V</span>
+                          <span className="text-slate-400 block">Courant côté batterie à {curveMinTotalVoltage} V</span>
                           <strong className="text-white font-mono text-xs">{boostCalculation.inputCurrentA.toFixed(2)} A</strong>
                         </div>
                         <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
@@ -1397,7 +1397,7 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <LineChartIcon className="w-4 h-4" /> Profil indicatif de décharge
                   </h2>
-                  <span className="text-[11px] text-slate-400 font-mono">{maxTotalVoltage}V → {minTotalVoltage}V</span>
+                  <span className="text-[11px] text-slate-400 font-mono">{curveMaxTotalVoltage}V → {curveMinTotalVoltage}V</span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
                   Illustration théorique par interpolation entre les tensions minimale et maximale. Ce profil ne provient pas d’une courbe constructeur et ne prédit pas la tension réelle sous charge.
@@ -1416,7 +1416,7 @@ export default function App() {
                       <YAxis 
                         stroke="#94a3b8" 
                         fontSize={11} 
-                        domain={[minTotalVoltage, maxTotalVoltage]} 
+                        domain={[curveMinTotalVoltage, curveMaxTotalVoltage]} 
                         tickLine={false}
                         allowDecimals={true}
                         tickFormatter={(val) => `${Number(val).toFixed(1)}V`}
@@ -1438,7 +1438,7 @@ export default function App() {
                   </ResponsiveContainer>
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-                  <span>Pleine charge : {maxTotalVoltage}V &bull; Coupure basse : {minTotalVoltage}V</span>
+                  <span>Pleine charge : {curveMaxTotalVoltage}V &bull; Coupure basse : {curveMinTotalVoltage}V</span>
                   <span className="text-cyan-400 font-medium">Décharge sous {loadPowerWatts}W</span>
                 </div>
               </div>
