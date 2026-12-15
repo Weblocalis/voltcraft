@@ -12,7 +12,6 @@ export type BatteryPackInput = {
   cellCapacityAh: number;
   series: number;
   parallel: number;
-  maxDischargeC?: number;
   usableDepthOfDischarge?: number;
 };
 
