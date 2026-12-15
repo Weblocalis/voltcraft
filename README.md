@@ -113,6 +113,7 @@ Après le premier chargement réussi, ouvrir l'application au moins une fois en 
 VoltCraft fournit des **estimations de pré-dimensionnement**, pas une validation d'installation électrique ni une certification de pack batterie.
 
 - La capacité réelle et l'autonomie dépendent notamment de la température, du vieillissement, de la charge et des caractéristiques des cellules.
+- Le courant continu est estimé à puissance constante, avec un rendement système conventionnel de 90 %, à la tension minimale du pack pour vérifier le BMS, les câbles et les fusibles. Les charges résistives, pertes propres à chaque convertisseur et pointes de démarrage ne sont pas modélisées.
 - L'intensité admissible d'un câble ne peut pas être déduite de sa seule section : vérifier les conditions de pose et la documentation du fabricant.
 - Le choix d'un fusible doit aussi tenir compte du conducteur, du pouvoir de coupure, du courant de court-circuit et des prescriptions du fabricant.
 - La compatibilité du BMS dépend des limites réelles des cellules et du BMS, de la chimie, de la topologie et des conditions thermiques.
