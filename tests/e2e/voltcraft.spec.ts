@@ -58,6 +58,25 @@ test('vérifie la compatibilité BMS lorsque les données fabricant sont complè
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
+test('refuse les valeurs BMS invalides sans faire planter la simulation', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  const bmsSeriesInput = page.getByLabel('Groupes série BMS (S)');
+
+  await bmsSeriesInput.fill('4.5');
+  await expect(page.getByRole('alert')).toContainText('entier pour les groupes série');
+  await expect(page.getByRole('heading', { name: 'Résultats de votre pack' })).toBeVisible();
+
+  await bmsSeriesInput.fill('0');
+  await expect(page.getByRole('alert')).toBeVisible();
+
+  await bmsSeriesInput.fill('4');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
 test('dimensionne le courant continu à la tension minimale du pack', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
