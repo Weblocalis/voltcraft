@@ -371,8 +371,8 @@ test('adapte les libellés aux cellules et aux batteries monoblocs', async ({ pa
 
   await preset.selectOption('lead_acid_12v');
   await expect(page.getByText('1. Type de batterie & Chimie')).toBeVisible();
-  await expect(page.getByLabel('Courant max. batterie (A)')).toBeVisible();
-  await expect(page.getByLabel('Courant max. charge batterie (A)')).toBeVisible();
+  await expect(page.getByLabel('Prix unitaire batterie (€)')).toBeVisible();
+  await expect(page.getByText('3. Vérification du BMS')).toHaveCount(0);
 
   await preset.selectOption('battery_6v');
   await expect(page.getByText(/2 batteries ×/)).toBeVisible();
