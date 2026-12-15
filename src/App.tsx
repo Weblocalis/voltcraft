@@ -346,7 +346,6 @@ export default function App() {
     : boostTargetVoltage < nominalTotalVoltage
       ? 'Abaissement de tension (buck)'
       : 'Tension nominale identique';
-  const boostInputCurrent = boostCalculation?.inputCurrentA ?? null;
 
   const autonomy = loadPowerWatts > 0
     ? calculateAutonomy({ energyWh: totalEnergyWh, loadPowerW: loadPowerWatts, usableDepthOfDischarge: batteryDepthOfDischarge, systemEfficiencyPercent: 90 })
@@ -1061,7 +1060,7 @@ export default function App() {
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                    <Cpu className="w-4 h-4" /> Solution Circuit Élévateur (Step-Up / Boost DC-DC)
+                    <Cpu className="w-4 h-4" /> Convertisseur DC-DC · élévation ou abaissement de tension
                   </h2>
                   <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
                     {converterMode}
