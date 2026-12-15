@@ -259,7 +259,7 @@ test('borne les saisies numériques extrêmes sans interrompre la simulation', a
 
   const cableLengthInput = page.getByLabel('Longueur aller (m)');
   await cableLengthInput.fill('1e308');
-  await expect(page.getByRole('alert')).toContainText('Valeurs hors limites');
+  await expect(page.getByText(/Valeurs hors limites : longueur/)).toBeVisible();
 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
