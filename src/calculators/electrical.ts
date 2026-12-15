@@ -1,0 +1,195 @@
+/**
+ * Pure electrical calculations for VoltCraft.
+ *
+ * These functions provide estimates, not installation certification.
+ * Cable ampacity depends on installation method, insulation, ambient
+ * temperature, bundling and applicable standards; it must be supplied
+ * as a verified limit rather than guessed from conductor cross-section.
+ */
+
+export type BatteryPackInput = {
+  cellVoltage: number;
+  cellCapacityAh: number;
+  series: number;
+  parallel: number;
+  maxDischargeC?: number;
+  usableDepthOfDischarge?: number;
+};
+
+export type BatteryPackResult = {
+  nominalVoltage: number;
+  capacityAh: number;
+  energyWh: number;
+  usableEnergyWh: number;
+  totalCells: number;
+};
+
+export type CableInput = {
+  currentA: number;
+  oneWayLengthM: number;
+  crossSectionMm2: number;
+  voltageV: number;
+  maxDropPercent?: number;
+  conductor?: "copper" | "aluminium";
+  maxAmpacityA?: number;
+};
+
+export type CableResult = {
+  loopResistanceOhm: number;
+  voltageDropV: number;
+  voltageDropPercent: number;
+  meetsVoltageDrop: boolean;
+  meetsAmpacity: boolean | null;
+  estimatedLossW: number;
+};
+
+export type ConverterInput = {
+  outputPowerW: number;
+  inputVoltageV: number;
+  efficiencyPercent: number;
+  outputVoltageV: number;
+  maxInputCurrentA?: number;
+  maxOutputCurrentA?: number;
+};
+
+const finitePositive = (value: number, name: string): void => {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new RangeError(`${name} must be a finite number greater than zero`);
+  }
+};
+
+const clampPercent = (value: number, name: string): void => {
+  if (!Number.isFinite(value) || value <= 0 || value > 100) {
+    throw new RangeError(`${name} must be greater than 0 and at most 100`);
+  }
+};
+
+export function calculateBatteryPack(input: BatteryPackInput): BatteryPackResult {
+  finitePositive(input.cellVoltage, "cellVoltage");
+  finitePositive(input.cellCapacityAh, "cellCapacityAh");
+  finitePositive(input.series, "series");
+  finitePositive(input.parallel, "parallel");
+  if (!Number.isInteger(input.series) || !Number.isInteger(input.parallel)) {
+    throw new RangeError("series and parallel must be integers");
+  }
+  const dod = input.usableDepthOfDischarge ?? 80;
+  clampPercent(dod, "usableDepthOfDischarge");
+
+  const nominalVoltage = input.cellVoltage * input.series;
+  const capacityAh = input.cellCapacityAh * input.parallel;
+  const energyWh = nominalVoltage * capacityAh;
+  return {
+    nominalVoltage,
+    capacityAh,
+    energyWh,
+    usableEnergyWh: energyWh * (dod / 100),
+    totalCells: input.series * input.parallel,
+  };
+}
+
+export function calculateCable(input: CableInput): CableResult {
+  finitePositive(input.currentA, "currentA");
+  finitePositive(input.oneWayLengthM, "oneWayLengthM");
+  finitePositive(input.crossSectionMm2, "crossSectionMm2");
+  finitePositive(input.voltageV, "voltageV");
+  const maxDrop = input.maxDropPercent ?? 3;
+  clampPercent(maxDrop, "maxDropPercent");
+
+  // Resistivity at approximately 20°C: ohm·mm²/m.
+  const resistivity = input.conductor === "aluminium" ? 0.0282 : 0.0175;
+  const loopResistanceOhm = (2 * input.oneWayLengthM * resistivity) / input.crossSectionMm2;
+  const voltageDropV = input.currentA * loopResistanceOhm;
+  const voltageDropPercent = (voltageDropV / input.voltageV) * 100;
+  const hasAmpacityLimit = input.maxAmpacityA !== undefined;
+  if (hasAmpacityLimit) finitePositive(input.maxAmpacityA as number, "maxAmpacityA");
+
+  return {
+    loopResistanceOhm,
+    voltageDropV,
+    voltageDropPercent,
+    meetsVoltageDrop: voltageDropPercent <= maxDrop,
+    meetsAmpacity: hasAmpacityLimit ? input.currentA <= (input.maxAmpacityA as number) : null,
+    estimatedLossW: input.currentA * input.currentA * loopResistanceOhm,
+  };
+}
+
+export function calculateFuseRange(currentA: number, equipmentMaxFuseA?: number) {
+  finitePositive(currentA, "currentA");
+  if (equipmentMaxFuseA !== undefined) finitePositive(equipmentMaxFuseA, "equipmentMaxFuseA");
+  const designCurrentA = currentA * 1.25;
+  const standardRatings = [1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 125, 150, 175, 200, 250, 300, 400, 500];
+  const minimumStandardRatingA = standardRatings.find((rating) => rating >= designCurrentA) ?? null;
+  const maximumPermittedRatingA = equipmentMaxFuseA ?? null;
+  return {
+    designCurrentA,
+    minimumStandardRatingA,
+    maximumPermittedRatingA,
+    compatible: minimumStandardRatingA !== null &&
+      (maximumPermittedRatingA === null || minimumStandardRatingA <= maximumPermittedRatingA),
+    warning: "Le calibre final doit protéger le câble et respecter les prescriptions du fabricant. Vérifier le pouvoir de coupure et le courant de court-circuit.",
+  };
+}
+
+export function calculateBms(input: {
+  series: number;
+  loadCurrentA: number;
+  cellMaxDischargeC: number;
+  cellCapacityAh: number;
+  peakFactor?: number;
+}) {
+  finitePositive(input.series, "series");
+  finitePositive(input.loadCurrentA, "loadCurrentA");
+  finitePositive(input.cellMaxDischargeC, "cellMaxDischargeC");
+  finitePositive(input.cellCapacityAh, "cellCapacityAh");
+  if (!Number.isInteger(input.series)) throw new RangeError("series must be an integer");
+  const peakFactor = input.peakFactor ?? 1.5;
+  finitePositive(peakFactor, "peakFactor");
+  const cellGroupMaxCurrentA = input.cellMaxDischargeC * input.cellCapacityAh;
+  const packMaxCurrentA = cellGroupMaxCurrentA;
+  return {
+    continuousCurrentRequiredA: input.loadCurrentA,
+    peakCurrentRequiredA: input.loadCurrentA * peakFactor,
+    cellGroupMaxCurrentA,
+    seriesCount: input.series,
+    withinCellContinuousLimit: input.loadCurrentA <= packMaxCurrentA,
+    warning: "Choisir un BMS de même nombre de groupes en série et de chimie compatible. Vérifier séparément courant continu, pointe, température, équilibrage et limites du câblage.",
+  };
+}
+
+export function calculateAutonomy(input: {
+  energyWh: number;
+  loadPowerW: number;
+  usableDepthOfDischarge?: number;
+  systemEfficiencyPercent?: number;
+}) {
+  finitePositive(input.energyWh, "energyWh");
+  finitePositive(input.loadPowerW, "loadPowerW");
+  const dod = input.usableDepthOfDischarge ?? 80;
+  const efficiency = input.systemEfficiencyPercent ?? 90;
+  clampPercent(dod, "usableDepthOfDischarge");
+  clampPercent(efficiency, "systemEfficiencyPercent");
+  const usableEnergyWh = input.energyWh * (dod / 100) * (efficiency / 100);
+  return {
+    usableEnergyWh,
+    runtimeHours: usableEnergyWh / input.loadPowerW,
+  };
+}
+
+export function calculateConverter(input: ConverterInput) {
+  finitePositive(input.outputPowerW, "outputPowerW");
+  finitePositive(input.inputVoltageV, "inputVoltageV");
+  finitePositive(input.outputVoltageV, "outputVoltageV");
+  clampPercent(input.efficiencyPercent, "efficiencyPercent");
+  if (input.maxInputCurrentA !== undefined) finitePositive(input.maxInputCurrentA, "maxInputCurrentA");
+  if (input.maxOutputCurrentA !== undefined) finitePositive(input.maxOutputCurrentA, "maxOutputCurrentA");
+
+  const inputCurrentA = input.outputPowerW / (input.inputVoltageV * (input.efficiencyPercent / 100));
+  const outputCurrentA = input.outputPowerW / input.outputVoltageV;
+  return {
+    inputCurrentA,
+    outputCurrentA,
+    meetsInputCurrentLimit: input.maxInputCurrentA === undefined ? null : inputCurrentA <= input.maxInputCurrentA,
+    meetsOutputCurrentLimit: input.maxOutputCurrentA === undefined ? null : outputCurrentA <= input.maxOutputCurrentA,
+    warning: "La puissance continue réelle, les pointes, la plage de tension d'entrée et le refroidissement doivent être vérifiés sur la fiche technique du convertisseur.",
+  };
+}
