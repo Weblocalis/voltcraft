@@ -219,3 +219,36 @@ test("converter reports input and output current and limit checks", () => {
 test("invalid converter efficiency is rejected", () => {
   assert.throws(() => calculateConverter({ outputPowerW: 100, inputVoltageV: 12, outputVoltageV: 24, efficiencyPercent: 0 }), RangeError);
 });
+
+test("rejects unsafe battery topology and derived cell counts", () => {
+  assert.throws(() => calculateBatteryPack({
+    cellVoltage: 3.2, cellCapacityAh: 10, series: Number.MAX_SAFE_INTEGER + 1, parallel: 1,
+  }), RangeError);
+  assert.throws(() => calculateBatteryPack({
+    cellVoltage: 3.2, cellCapacityAh: 10, series: 100_000_000, parallel: 100_000_000,
+  }), RangeError);
+  assert.throws(() => calculateBms({
+    series: Number.MAX_SAFE_INTEGER + 1, parallel: 1, loadCurrentA: 1,
+  }), RangeError);
+});
+
+test("rejects non-finite results from extreme but finite electrical inputs", () => {
+  assert.throws(() => calculateLoadCurrent(1e308, Number.MIN_VALUE), RangeError);
+  assert.throws(() => calculateBatteryPack({
+    cellVoltage: 1e308, cellCapacityAh: 1e308, series: 1, parallel: 1,
+  }), RangeError);
+  assert.throws(() => calculateCable({
+    currentA: 1e308, oneWayLengthM: 1e308, crossSectionMm2: Number.MIN_VALUE, voltageV: 12,
+  }), RangeError);
+  assert.throws(() => calculateFuseRange(1e308), RangeError);
+  assert.throws(() => calculateAutonomy({
+    energyWh: 1e308, loadPowerW: Number.MIN_VALUE, usableDepthOfDischarge: 100, systemEfficiencyPercent: 100,
+  }), RangeError);
+  assert.throws(() => calculateConverter({
+    outputPowerW: 1e308, inputVoltageV: Number.MIN_VALUE, outputVoltageV: 12, efficiencyPercent: 90,
+  }), RangeError);
+  assert.throws(() => calculateBms({
+    series: 1, parallel: 2, loadCurrentA: 1,
+    cellMaxDischargeCurrentA: 1e308,
+  }), RangeError);
+});
