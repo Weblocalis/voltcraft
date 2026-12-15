@@ -150,6 +150,7 @@ export function calculateBms(input: {
   parallel: number;
   loadCurrentA: number;
   cellMaxDischargeCurrentA?: number;
+  cellMaxChargeCurrentA?: number;
   bmsContinuousCurrentA?: number;
   bmsPeakCurrentA?: number;
   peakDemandA?: number;
@@ -173,6 +174,7 @@ export function calculateBms(input: {
   }
   for (const [name, value] of Object.entries({
     cellMaxDischargeCurrentA: input.cellMaxDischargeCurrentA,
+    cellMaxChargeCurrentA: input.cellMaxChargeCurrentA,
     bmsContinuousCurrentA: input.bmsContinuousCurrentA,
     bmsPeakCurrentA: input.bmsPeakCurrentA,
     peakDemandA: input.peakDemandA,
@@ -200,6 +202,9 @@ export function calculateBms(input: {
   const cellGroupMaxCurrentA = input.cellMaxDischargeCurrentA === undefined
     ? null
     : input.cellMaxDischargeCurrentA * input.parallel;
+  const cellGroupMaxChargeCurrentA = input.cellMaxChargeCurrentA === undefined
+    ? null
+    : input.cellMaxChargeCurrentA * input.parallel;
   const hasPackVoltageRange = input.packMinVoltageV !== undefined && input.packMaxVoltageV !== undefined;
   const hasBmsVoltageRange = input.bmsMinVoltageV !== undefined && input.bmsMaxVoltageV !== undefined;
   const withinCellContinuousLimit = cellGroupMaxCurrentA === null ? null : input.loadCurrentA <= cellGroupMaxCurrentA;
@@ -207,6 +212,9 @@ export function calculateBms(input: {
   const withinBmsPeakLimit = input.peakDemandA === undefined || input.bmsPeakCurrentA === undefined
     ? null
     : input.peakDemandA <= input.bmsPeakCurrentA;
+  const withinCellChargeLimit = input.chargeCurrentDemandA === undefined || cellGroupMaxChargeCurrentA === null
+    ? null
+    : input.chargeCurrentDemandA <= cellGroupMaxChargeCurrentA;
   const withinBmsChargeLimit = input.chargeCurrentDemandA === undefined || input.bmsMaxChargeCurrentA === undefined
     ? null
     : input.chargeCurrentDemandA <= input.bmsMaxChargeCurrentA;
@@ -222,6 +230,7 @@ export function calculateBms(input: {
     withinCellContinuousLimit,
     withinBmsContinuousLimit,
     withinBmsPeakLimit,
+    withinCellChargeLimit,
     withinBmsChargeLimit,
     voltageRangeCompatible,
     seriesCompatible,
@@ -237,7 +246,9 @@ export function calculateBms(input: {
     continuousCurrentRequiredA: input.loadCurrentA,
     peakCurrentRequiredA: input.peakDemandA ?? null,
     cellGroupMaxCurrentA,
+    cellGroupMaxChargeCurrentA,
     withinCellContinuousLimit,
+    withinCellChargeLimit,
     withinBmsContinuousLimit,
     withinBmsPeakLimit,
     withinBmsChargeLimit,

@@ -65,6 +65,7 @@ test("BMS checks parallel cell capability and manufacturer limits without inferr
     parallel: 2,
     loadCurrentA: 30,
     cellMaxDischargeCurrentA: 20,
+    cellMaxChargeCurrentA: 10,
     bmsContinuousCurrentA: 40,
     bmsPeakCurrentA: 80,
     peakDemandA: 70,
@@ -82,6 +83,7 @@ test("BMS checks parallel cell capability and manufacturer limits without inferr
   assert.equal(result.withinCellContinuousLimit, true);
   assert.equal(result.withinBmsContinuousLimit, true);
   assert.equal(result.withinBmsPeakLimit, true);
+  assert.equal(result.withinCellChargeLimit, true);
   assert.equal(result.seriesCompatible, true);
   assert.equal(result.chemistryCompatible, true);
   assert.equal(result.compatibility, true);
@@ -134,6 +136,7 @@ test("BMS validates charge current and full pack voltage range", () => {
     bmsMinVoltageV: 9, bmsMaxVoltageV: 15,
   });
   assert.equal(valid.withinBmsChargeLimit, true);
+  assert.equal(valid.withinCellChargeLimit, null);
   assert.equal(valid.voltageRangeCompatible, true);
 
   const invalid = calculateBms({
@@ -144,6 +147,25 @@ test("BMS validates charge current and full pack voltage range", () => {
   });
   assert.equal(invalid.withinBmsChargeLimit, false);
   assert.equal(invalid.voltageRangeCompatible, false);
+});
+
+test("BMS validates cell charge current using parallel branches", () => {
+  const valid = calculateBms({
+    series: 4, parallel: 3, loadCurrentA: 10,
+    chargeCurrentDemandA: 24, cellMaxChargeCurrentA: 8,
+    bmsMaxChargeCurrentA: 30,
+  });
+  assert.equal(valid.cellGroupMaxChargeCurrentA, 24);
+  assert.equal(valid.withinCellChargeLimit, true);
+
+  const invalid = calculateBms({
+    series: 4, parallel: 2, loadCurrentA: 10,
+    chargeCurrentDemandA: 18, cellMaxChargeCurrentA: 8,
+    bmsMaxChargeCurrentA: 30,
+  });
+  assert.equal(invalid.cellGroupMaxChargeCurrentA, 16);
+  assert.equal(invalid.withinCellChargeLimit, false);
+  assert.equal(invalid.compatibility, false);
 });
 
 test("BMS leaves incomplete charge and voltage specifications unverified", () => {
