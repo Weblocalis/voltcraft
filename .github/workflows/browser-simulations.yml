@@ -1,0 +1,54 @@
+name: Simulations navigateur VoltCraft
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: URL du site à tester (laisser vide pour le site de production)
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voltcraft-browser-simulations
+  cancel-in-progress: false
+
+jobs:
+  browser-simulations:
+    name: Parcours Chromium réels
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_TEST_BASE_URL: ${{ inputs.target_url != '' && inputs.target_url || 'https://voltcraft-8zb.pages.dev/' }}
+      CI: 'true'
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v6
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Installer Playwright sans modifier les manifestes du projet
+        run: npm install --no-save --package-lock=false @playwright/test
+
+      - name: Installer Chromium et ses dépendances système
+        run: npx playwright install --with-deps chromium
+
+      - name: Exécuter les simulations navigateur
+        run: npx playwright test
+
+      - name: Publier rapports, captures et traces
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: voltcraft-playwright-${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14
