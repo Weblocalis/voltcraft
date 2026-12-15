@@ -30,7 +30,7 @@ import {
   Calculator
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { calculateAutonomy, calculateBatteryPack, calculateBms, calculateCable, calculateConverter, calculateFuseRange } from './calculators/electrical';
+import { calculateAutonomy, calculateBatteryPack, calculateBms, calculateCable, calculateConverter, calculateFuseRange, calculateLoadCurrent } from './calculators/electrical';
 
 interface BatteryPreset {
   id: string;
@@ -329,7 +329,9 @@ export default function App() {
   const totalPackCost = Number((totalCellsCost + bmsPrice).toFixed(2));
 
   const loadPowerWatts = devices.reduce((sum, d) => sum + (d.enabled && d.quantity > 0 ? d.watts * d.quantity : 0), 0);
-  const loadCurrent = nominalTotalVoltage > 0 ? Number((loadPowerWatts / nominalTotalVoltage).toFixed(2)) : 0;
+  const systemEfficiencyPercent = 90;
+  const nominalLoadCurrent = calculateLoadCurrent(loadPowerWatts, nominalTotalVoltage, systemEfficiencyPercent);
+  const maxLoadCurrent = calculateLoadCurrent(loadPowerWatts, minTotalVoltage, systemEfficiencyPercent);
 
   const isOver24VLimit = nominalTotalVoltage > 25.6;
   const optionalPositiveNumber = (value: string): number | undefined => {
@@ -340,7 +342,7 @@ export default function App() {
   const bmsCalculation = calculateBms({
     series: seriesCount,
     parallel: parallelCount,
-    loadCurrentA: loadCurrent,
+    loadCurrentA: maxLoadCurrent,
     ...(optionalPositiveNumber(cellMaxDischargeCurrentA) !== undefined ? { cellMaxDischargeCurrentA: optionalPositiveNumber(cellMaxDischargeCurrentA) } : {}),
     ...(optionalPositiveNumber(cellMaxChargeCurrentA) !== undefined ? { cellMaxChargeCurrentA: optionalPositiveNumber(cellMaxChargeCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsContinuousCurrentA) !== undefined ? { bmsContinuousCurrentA: optionalPositiveNumber(bmsContinuousCurrentA) } : {}),
@@ -364,27 +366,27 @@ export default function App() {
     Number.isFinite(cableSectionValue) && cableSectionValue > 0 &&
     (cableAmpacityValue === undefined || (Number.isFinite(cableAmpacityValue) && cableAmpacityValue > 0)) &&
     (equipmentFuseLimitValue === undefined || (Number.isFinite(equipmentFuseLimitValue) && equipmentFuseLimitValue > 0));
-  const cableCalculation = loadCurrent > 0 && cableInputsValid
+  const cableCalculation = maxLoadCurrent > 0 && cableInputsValid
     ? calculateCable({
-        currentA: loadCurrent,
+        currentA: maxLoadCurrent,
         oneWayLengthM: cableLengthValue,
         crossSectionMm2: cableSectionValue,
-        voltageV: nominalTotalVoltage,
+        voltageV: minTotalVoltage,
         maxDropPercent: cableMaxDropPercent,
         conductor: cableConductor,
         ...(cableAmpacityValue !== undefined ? { maxAmpacityA: cableAmpacityValue } : {}),
       })
     : null;
-  const fuseCalculation = loadCurrent > 0 && cableInputsValid
-    ? calculateFuseRange(loadCurrent, equipmentFuseLimitValue, cableAmpacityValue)
+  const fuseCalculation = maxLoadCurrent > 0 && cableInputsValid
+    ? calculateFuseRange(maxLoadCurrent, equipmentFuseLimitValue, cableAmpacityValue)
     : null;
 
   const boostOutputPower = loadPowerWatts;
   const converterInputsValid = Number.isFinite(boostTargetVoltage) && boostTargetVoltage >= 3.3 &&
     boostTargetVoltage <= 48 && Number.isFinite(boostEfficiency) &&
     boostEfficiency >= 70 && boostEfficiency <= 98;
-  const boostCalculation = boostOutputPower > 0 && nominalTotalVoltage > 0 && converterInputsValid
-    ? calculateConverter({ outputPowerW: boostOutputPower, inputVoltageV: nominalTotalVoltage, outputVoltageV: boostTargetVoltage, efficiencyPercent: boostEfficiency })
+  const boostCalculation = boostOutputPower > 0 && minTotalVoltage > 0 && converterInputsValid
+    ? calculateConverter({ outputPowerW: boostOutputPower, inputVoltageV: minTotalVoltage, outputVoltageV: boostTargetVoltage, efficiencyPercent: boostEfficiency })
     : null;
   const converterMode = boostTargetVoltage > nominalTotalVoltage
     ? 'Élévation de tension (boost)'
@@ -393,7 +395,7 @@ export default function App() {
       : 'Tension nominale identique';
 
   const autonomy = loadPowerWatts > 0
-    ? calculateAutonomy({ energyWh: totalEnergyWh, loadPowerW: loadPowerWatts, usableDepthOfDischarge: batteryDepthOfDischarge, systemEfficiencyPercent: 90 })
+    ? calculateAutonomy({ energyWh: totalEnergyWh, loadPowerW: loadPowerWatts, usableDepthOfDischarge: batteryDepthOfDischarge, systemEfficiencyPercent })
     : null;
   const totalHoursDecimal = autonomy?.runtimeHours ?? 0;
   const runtimeHours = Math.floor(totalHoursDecimal);
@@ -1024,8 +1026,9 @@ export default function App() {
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] text-slate-400">Courant continu demandé</span>
-                    <strong className="text-base text-white">{loadCurrent.toFixed(2)} A</strong>
+                    <span className="block text-[10px] text-slate-400">Courant continu maximal estimé</span>
+                    <strong className="text-base text-white">{maxLoadCurrent.toFixed(2)} A</strong>
+                    <span className="block text-[10px] text-slate-400">À {minTotalVoltage} V · nominal : {nominalLoadCurrent.toFixed(2)} A</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Limite cellules / groupe</span>
@@ -1076,7 +1079,7 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <Zap className="w-4 h-4" /> 4. Câble et protection électrique
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-1">Pré-dimensionnement selon le courant de charge calculé : {loadCurrent.toFixed(2)} A.</p>
+                  <p className="text-[11px] text-slate-400 mt-1">Pré-dimensionnement sur le courant maximal estimé à {minTotalVoltage} V : {maxLoadCurrent.toFixed(2)} A (nominal : {nominalLoadCurrent.toFixed(2)} A).</p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
@@ -1113,7 +1116,7 @@ export default function App() {
                   </div>
                 </div>
 
-                {loadCurrent <= 0 ? (
+                {maxLoadCurrent <= 0 ? (
                   <p className="text-xs text-slate-400 bg-slate-950 rounded-xl p-3">Active au moins un appareil pour calculer le courant et la chute de tension.</p>
                 ) : !cableInputsValid ? (
                   <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">Vérifie les valeurs saisies : elles doivent être numériques et strictement positives.</p>
@@ -1309,7 +1312,7 @@ export default function App() {
                     <>
                       <div className="grid grid-cols-2 gap-2 text-[11px]">
                         <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
-                          <span className="text-slate-400 block">Courant côté batterie</span>
+                          <span className="text-slate-400 block">Courant côté batterie à {minTotalVoltage} V</span>
                           <strong className="text-white font-mono text-xs">{boostCalculation.inputCurrentA.toFixed(2)} A</strong>
                         </div>
                         <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
@@ -1318,7 +1321,7 @@ export default function App() {
                         </div>
                       </div>
                       <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 leading-relaxed">
-                        {boostCalculation.warning} Vérifier aussi la plage de tension réelle du pack, les courants de pointe, les protections et le refroidissement.
+                        {boostCalculation.warning} Le courant d'entrée est calculé à la tension minimale du pack. Vérifier aussi les courants de pointe, les protections et le refroidissement.
                       </p>
                     </>
                   ) : null}
