@@ -288,3 +288,27 @@ test('applique le rendement système choisi au courant et à l’autonomie', asy
   await expect(page.getByLabel('Rendement système estimé (%)')).toHaveValue('90');
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
+
+
+test('applique la profondeur de décharge choisie à l’énergie et à l’autonomie', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  const depthInput = page.getByLabel('Profondeur de décharge utilisable (%)');
+  const energyCard = page.locator('article').filter({ hasText: 'Énergie nominale' });
+  await expect(depthInput).toHaveValue('80');
+  await expect(energyCard).toContainText('6.7 Wh');
+
+  await depthInput.fill('60');
+  await expect(energyCard).toContainText('5.0 Wh');
+  const autonomyCard = page.locator('article').filter({ hasText: 'Autonomie estimée' });
+  await expect(autonomyCard).toContainText('30min');
+
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('lead_acid_12v');
+  await expect(depthInput).toHaveValue('50');
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('lifepo4_cell');
+  await expect(depthInput).toHaveValue('90');
+
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
