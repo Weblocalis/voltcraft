@@ -334,27 +334,6 @@ export default function App() {
     ? calculateFuseRange(loadCurrent, equipmentFuseLimitValue, cableAmpacityValue)
     : null;
 
-  const getBmsRecommendation = () => {
-    if (chemistry.includes('Plomb') || chemistry.includes('6V')) {
-      return {
-        title: "Aucun BMS électronique requis",
-        desc: "Contrôle de tension standard (régulateur/alternateur)."
-      };
-    }
-    if (seriesCount === 1) {
-      return {
-        title: `BMS 1S ${Math.max(Math.round(loadCurrent + 5), 10)}A min`,
-        desc: "Protection surcharge et court-circuit cellule."
-      };
-    }
-    return {
-      title: `BMS ${seriesCount}S (Équilibré) - ${Math.max(Math.round(loadCurrent + 15), 30)}A+`,
-      desc: `Indispensable pour surveiller les ${seriesCount} groupes en série.`
-    };
-  };
-
-  const bmsInfo = getBmsRecommendation();
-
   const isStepUpNeeded = boostTargetVoltage > nominalTotalVoltage;
   const boostOutputPower = loadPowerWatts;
   const boostCalculation = boostOutputPower > 0 && nominalTotalVoltage > 0
@@ -1479,7 +1458,7 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-0.5">
-                  <span>Tracé de câblage conforme (Busbars parallèles, ponts série propres & sorties directes)</span>
+                  <span>Schéma de principe série/parallèle uniquement : protections, BMS, équilibrage et détails de raccordement non représentés.</span>
                   <span className="text-cyan-400 font-medium">{nominalTotalVoltage}V &bull; {totalCapacity}Ah</span>
                 </div>
               </div>
