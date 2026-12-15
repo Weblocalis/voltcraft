@@ -147,27 +147,56 @@ export function calculateFuseRange(
 
 export function calculateBms(input: {
   series: number;
+  parallel: number;
   loadCurrentA: number;
-  cellMaxDischargeC: number;
-  cellCapacityAh: number;
-  peakFactor?: number;
+  cellMaxDischargeCurrentA?: number;
+  bmsContinuousCurrentA?: number;
+  bmsPeakCurrentA?: number;
+  peakDemandA?: number;
+  bmsSeries?: number;
+  packChemistry?: string;
+  bmsChemistry?: string;
 }) {
   finitePositive(input.series, "series");
-  finitePositive(input.loadCurrentA, "loadCurrentA");
-  finitePositive(input.cellMaxDischargeC, "cellMaxDischargeC");
-  finitePositive(input.cellCapacityAh, "cellCapacityAh");
-  if (!Number.isInteger(input.series)) throw new RangeError("series must be an integer");
-  const peakFactor = input.peakFactor ?? 1.5;
-  finitePositive(peakFactor, "peakFactor");
-  const cellGroupMaxCurrentA = input.cellMaxDischargeC * input.cellCapacityAh;
-  const packMaxCurrentA = cellGroupMaxCurrentA;
+  finitePositive(input.parallel, "parallel");
+  if (!Number.isInteger(input.series) || !Number.isInteger(input.parallel)) {
+    throw new RangeError("series and parallel must be integers");
+  }
+  if (!Number.isFinite(input.loadCurrentA) || input.loadCurrentA < 0) {
+    throw new RangeError("loadCurrentA must be a finite number greater than or equal to zero");
+  }
+  for (const [name, value] of Object.entries({
+    cellMaxDischargeCurrentA: input.cellMaxDischargeCurrentA,
+    bmsContinuousCurrentA: input.bmsContinuousCurrentA,
+    bmsPeakCurrentA: input.bmsPeakCurrentA,
+    peakDemandA: input.peakDemandA,
+    bmsSeries: input.bmsSeries,
+  })) {
+    if (value !== undefined) finitePositive(value, name);
+  }
+  if (input.bmsSeries !== undefined && !Number.isInteger(input.bmsSeries)) {
+    throw new RangeError("bmsSeries must be an integer");
+  }
+  const cellGroupMaxCurrentA = input.cellMaxDischargeCurrentA === undefined
+    ? null
+    : input.cellMaxDischargeCurrentA * input.parallel;
   return {
     continuousCurrentRequiredA: input.loadCurrentA,
-    peakCurrentRequiredA: input.loadCurrentA * peakFactor,
+    peakCurrentRequiredA: input.peakDemandA ?? null,
     cellGroupMaxCurrentA,
-    seriesCount: input.series,
-    withinCellContinuousLimit: input.loadCurrentA <= packMaxCurrentA,
-    warning: "Choisir un BMS de même nombre de groupes en série et de chimie compatible. Vérifier séparément courant continu, pointe, température, équilibrage et limites du câblage.",
+    withinCellContinuousLimit: cellGroupMaxCurrentA === null ? null : input.loadCurrentA <= cellGroupMaxCurrentA,
+    withinBmsContinuousLimit: input.bmsContinuousCurrentA === undefined ? null : input.loadCurrentA <= input.bmsContinuousCurrentA,
+    withinBmsPeakLimit: input.peakDemandA === undefined || input.bmsPeakCurrentA === undefined
+      ? null
+      : input.peakDemandA <= input.bmsPeakCurrentA,
+    seriesCompatible: input.bmsSeries === undefined ? null : input.series === input.bmsSeries,
+    chemistryCompatible: input.packChemistry === undefined || input.bmsChemistry === undefined
+      ? null
+      : input.packChemistry === input.bmsChemistry,
+    compatibility: input.bmsSeries === undefined || input.packChemistry === undefined || input.bmsChemistry === undefined
+      ? null
+      : input.series === input.bmsSeries && input.packChemistry === input.bmsChemistry,
+    warning: "Vérifier également la plage de tension, le courant de charge, la durée de pointe, la température, l'équilibrage et les protections selon les fiches fabricants.",
   };
 }
 

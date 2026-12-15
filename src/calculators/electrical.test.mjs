@@ -59,11 +59,40 @@ test("fuse helper validates only when cable ampacity is supplied and limits allo
   assert.equal(result.ampacityVerified, true);
 });
 
-test("BMS checks cell-group continuous discharge capability", () => {
-  const result = calculateBms({ series: 4, loadCurrentA: 30, cellMaxDischargeC: 2, cellCapacityAh: 20 });
+test("BMS checks parallel cell capability and manufacturer limits without inferred peaks", () => {
+  const result = calculateBms({
+    series: 4,
+    parallel: 2,
+    loadCurrentA: 30,
+    cellMaxDischargeCurrentA: 20,
+    bmsContinuousCurrentA: 40,
+    bmsPeakCurrentA: 80,
+    peakDemandA: 70,
+    bmsSeries: 4,
+    packChemistry: "LiFePO4",
+    bmsChemistry: "LiFePO4",
+  });
   assert.equal(result.cellGroupMaxCurrentA, 40);
   assert.equal(result.withinCellContinuousLimit, true);
-  assert.equal(result.peakCurrentRequiredA, 45);
+  assert.equal(result.withinBmsContinuousLimit, true);
+  assert.equal(result.withinBmsPeakLimit, true);
+  assert.equal(result.seriesCompatible, true);
+  assert.equal(result.chemistryCompatible, true);
+  assert.equal(result.peakCurrentRequiredA, 70);
+});
+
+test("BMS leaves missing manufacturer data unverified", () => {
+  const result = calculateBms({ series: 4, parallel: 1, loadCurrentA: 12 });
+  assert.equal(result.cellGroupMaxCurrentA, null);
+  assert.equal(result.withinCellContinuousLimit, null);
+  assert.equal(result.withinBmsContinuousLimit, null);
+  assert.equal(result.withinBmsPeakLimit, null);
+  assert.equal(result.compatibility, null);
+});
+
+test("BMS rejects invalid topology and manufacturer limits", () => {
+  assert.throws(() => calculateBms({ series: 4, parallel: 0, loadCurrentA: 10 }), RangeError);
+  assert.throws(() => calculateBms({ series: 4, parallel: 1, loadCurrentA: 10, bmsSeries: 2.5 }), RangeError);
 });
 
 test("autonomy accounts for usable capacity and system efficiency", () => {

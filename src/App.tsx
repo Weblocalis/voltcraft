@@ -30,7 +30,7 @@ import {
   Calculator
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { calculateAutonomy, calculateBatteryPack, calculateCable, calculateConverter, calculateFuseRange } from './calculators/electrical';
+import { calculateAutonomy, calculateBatteryPack, calculateBms, calculateCable, calculateConverter, calculateFuseRange } from './calculators/electrical';
 
 interface BatteryPreset {
   id: string;
@@ -183,6 +183,12 @@ export default function App() {
   // Cost Estimation State
   const [unitCellPrice, setUnitCellPrice] = useState<number>(3.50);
   const [bmsPrice, setBmsPrice] = useState<number>(15.00);
+  const [bmsChemistry, setBmsChemistry] = useState<string>('');
+  const [bmsSeriesCount, setBmsSeriesCount] = useState<string>('');
+  const [bmsContinuousCurrentA, setBmsContinuousCurrentA] = useState<string>('');
+  const [bmsPeakCurrentA, setBmsPeakCurrentA] = useState<string>('');
+  const [bmsPeakDemandA, setBmsPeakDemandA] = useState<string>('');
+  const [cellMaxDischargeCurrentA, setCellMaxDischargeCurrentA] = useState<string>('');
 
   // Devices state
   const [devices, setDevices] = useState<ConnectedDevice[]>(DEVICES_BY_PRESET['li_ion_18650']);
@@ -207,6 +213,12 @@ export default function App() {
   // Handle Preset Change
   const handlePresetChange = (presetId: string) => {
     setSelectedPresetId(presetId);
+    setBmsChemistry('');
+    setBmsSeriesCount('');
+    setBmsContinuousCurrentA('');
+    setBmsPeakCurrentA('');
+    setBmsPeakDemandA('');
+    setCellMaxDischargeCurrentA('');
     const found = PRESETS.find(p => p.id === presetId);
     if (found) {
       setUnitVoltage(found.nominalVoltage);
@@ -310,6 +322,22 @@ export default function App() {
   const loadCurrent = nominalTotalVoltage > 0 ? Number((loadPowerWatts / nominalTotalVoltage).toFixed(2)) : 0;
 
   const isOver24VLimit = nominalTotalVoltage > 25.6;
+  const optionalPositiveNumber = (value: string): number | undefined => {
+    if (!value.trim()) return undefined;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+  };
+  const bmsCalculation = calculateBms({
+    series: seriesCount,
+    parallel: parallelCount,
+    loadCurrentA: loadCurrent,
+    ...(optionalPositiveNumber(cellMaxDischargeCurrentA) !== undefined ? { cellMaxDischargeCurrentA: optionalPositiveNumber(cellMaxDischargeCurrentA) } : {}),
+    ...(optionalPositiveNumber(bmsContinuousCurrentA) !== undefined ? { bmsContinuousCurrentA: optionalPositiveNumber(bmsContinuousCurrentA) } : {}),
+    ...(optionalPositiveNumber(bmsPeakCurrentA) !== undefined ? { bmsPeakCurrentA: optionalPositiveNumber(bmsPeakCurrentA) } : {}),
+    ...(optionalPositiveNumber(bmsPeakDemandA) !== undefined ? { peakDemandA: optionalPositiveNumber(bmsPeakDemandA) } : {}),
+    ...(bmsSeriesCount.trim() ? { bmsSeries: Number(bmsSeriesCount) } : {}),
+    ...(bmsChemistry ? { packChemistry: chemistry, bmsChemistry } : {}),
+  });
 
   const cableLengthValue = Number(cableLengthM);
   const cableSectionValue = Number(cableSectionMm2);
@@ -854,12 +882,83 @@ export default function App() {
                   </div>
                 )}
 
+              {/* BMS SIZING */}
+              {(mobileTab === 'all' || mobileTab === 'config') && PRESETS.find(p => p.id === selectedPresetId)?.needsBms && (
+              <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                <div className="border-b border-slate-800 pb-3">
+                  <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4" /> 3. Vérification du BMS
+                  </h2>
+                  <p className="text-[11px] text-slate-400 mt-1">Renseigne uniquement les limites indiquées sur les fiches techniques du BMS et des cellules.</p>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <label className="block text-slate-300 mb-1">Chimie du BMS</label>
+                    <select value={bmsChemistry} onChange={(e) => setBmsChemistry(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-white">
+                      <option value="">Non renseignée</option>
+                      {[...new Set(PRESETS.map(p => p.chemistry))].map(value => <option key={value} value={value}>{value}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Groupes série BMS (S)</label>
+                    <input type="number" min="1" step="1" placeholder="Ex. 4" value={bmsSeriesCount} onChange={(e) => setBmsSeriesCount(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">BMS continu max. (A)</label>
+                    <input type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsContinuousCurrentA} onChange={(e) => setBmsContinuousCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">BMS pointe max. (A)</label>
+                    <input type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsPeakCurrentA} onChange={(e) => setBmsPeakCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Pointe demandée (A)</label>
+                    <input type="number" min="0.1" step="1" placeholder="Mesure / fiche appareil" value={bmsPeakDemandA} onChange={(e) => setBmsPeakDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Courant max. cellule (A)</label>
+                    <input type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Courant continu demandé</span>
+                    <strong className="text-base text-white">{loadCurrent.toFixed(2)} A</strong>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Limite cellules / groupe</span>
+                    <strong className="text-base text-white">{bmsCalculation.cellGroupMaxCurrentA === null ? 'Inconnue' : `${bmsCalculation.cellGroupMaxCurrentA.toFixed(2)} A`}</strong>
+                    <span className="block text-[10px] text-slate-400">{parallelCount}P × courant cellule</span>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Limite cellules continu</span>
+                    <strong className="text-base text-white">{bmsCalculation.withinCellContinuousLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellContinuousLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Limite BMS continu</span>
+                    <strong className="text-base text-white">{bmsCalculation.withinBmsContinuousLimit === null ? 'Non vérifiée' : bmsCalculation.withinBmsContinuousLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Limite BMS en pointe</span>
+                    <strong className="text-base text-white">{bmsCalculation.withinBmsPeakLimit === null ? 'Non vérifiée' : bmsCalculation.withinBmsPeakLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Compatibilité BMS</span>
+                    <strong className="text-base text-white">{bmsCalculation.compatibility === null ? 'Non vérifiée' : bmsCalculation.compatibility ? 'Compatible' : 'Incompatible'}</strong>
+                  </div>
+                </div>
+                <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 leading-relaxed">
+                  {bmsCalculation.warning} Une valeur absente reste non vérifiée. Le courant de pointe doit être renseigné séparément : aucune marge arbitraire n'est appliquée.
+                </p>
+              </section>
+              )}
+
               {/* CABLE AND FUSE PRE-DIMENSIONING */}
               {(mobileTab === 'all' || mobileTab === 'config') && (
               <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div className="border-b border-slate-800 pb-3">
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                    <Zap className="w-4 h-4" /> 3. Câble et protection électrique
+                    <Zap className="w-4 h-4" /> 4. Câble et protection électrique
                   </h2>
                   <p className="text-[11px] text-slate-400 mt-1">Pré-dimensionnement selon le courant de charge calculé : {loadCurrent.toFixed(2)} A.</p>
                 </div>
