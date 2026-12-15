@@ -7,7 +7,25 @@ import {
   calculateCable,
   calculateConverter,
   calculateFuseRange,
+  calculateLoadCurrent,
 } from "./electrical.ts";
+
+test("load current rises at low voltage for constant-power loads", () => {
+  const nominal = calculateLoadCurrent(120, 12, 90);
+  const lowVoltage = calculateLoadCurrent(120, 10, 90);
+
+  assert.ok(Math.abs(nominal - 11.1111111111) < 1e-8);
+  assert.ok(Math.abs(lowVoltage - 13.3333333333) < 1e-8);
+  assert.ok(lowVoltage > nominal);
+  assert.equal(calculateLoadCurrent(0, 10, 90), 0);
+});
+
+test("load current rejects invalid power, voltage and efficiency", () => {
+  assert.throws(() => calculateLoadCurrent(-1, 12), RangeError);
+  assert.throws(() => calculateLoadCurrent(10, 0), RangeError);
+  assert.throws(() => calculateLoadCurrent(10, 12, 0), RangeError);
+  assert.throws(() => calculateLoadCurrent(10, 12, 101), RangeError);
+});
 
 test("battery series increases voltage and parallel increases capacity", () => {
   const pack = calculateBatteryPack({ cellVoltage: 3.2, cellCapacityAh: 100, series: 4, parallel: 2 });
