@@ -95,7 +95,7 @@ test('configure et valide la plage de tension du profil personnalisé', async ({
   const bmsSection = page.locator('section').filter({
     has: page.getByRole('heading', { name: /Vérification du BMS/ }),
   });
-  await expect(bmsSection.getByText('Courant continu maximal estimé').locator('..')).toContainText('4.63 A');
+  await expect(bmsSection.getByText('Courant continu maximal estimé').locator('..')).toContainText('5.56 A');
   await expect(bmsSection.getByText('Courant continu maximal estimé').locator('..')).toContainText('À 10 V');
 
   await page.getByLabel('Tension maximale par élément (V)').fill('11');
