@@ -16,6 +16,21 @@ test('charge la simulation et calcule une configuration LiFePO4', async ({ page 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
+test('le profil batterie 6V conserve une tension nominale de 6 V', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('battery_6v');
+
+  const voltageCard = page.locator('article').filter({ hasText: 'Tension nominale' });
+  await expect(voltageCard.locator('p').nth(1)).toContainText('6');
+  await expect(page.getByText('1S × 1P').first()).toBeVisible();
+  await expect(page.getByText('Batterie 6V Golf Car / Cyclage')).toBeVisible();
+
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
 test('met à jour le pack et ajoute un appareil personnalisé', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
