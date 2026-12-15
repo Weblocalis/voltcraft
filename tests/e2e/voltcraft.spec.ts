@@ -349,7 +349,7 @@ test('déduit la limite continue cellule depuis le taux C fabricant', async ({ p
 
   await cellRateInput.fill('1');
   await expect(cellLimit).toContainText('2.50 A');
-  const cellStatus = page.getByText('Limite cellules continu').locator('..');
+  const cellStatus = page.getByText('Décharge continue des cellules').locator('..');
   await expect(cellStatus).toContainText('Dépassée');
 
   await cellRateInput.fill('2');
@@ -360,4 +360,20 @@ test('déduit la limite continue cellule depuis le taux C fabricant', async ({ p
   await expect(cellLimit).toContainText('4.00 A');
 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
+test('adapte les libellés aux cellules et aux batteries monoblocs', async ({ page }) => {
+  await page.goto('/');
+  const preset = page.getByLabel('Modèle de batterie ou cellule');
+  await preset.selectOption('lifepo4_cell');
+  await expect(page.getByText('1. Type de cellule & Chimie')).toBeVisible();
+  await expect(page.getByLabel('Courant max. cellule (A)')).toBeVisible();
+
+  await preset.selectOption('lead_acid_12v');
+  await expect(page.getByText('1. Type de batterie & Chimie')).toBeVisible();
+  await expect(page.getByLabel('Prix unitaire batterie (€)')).toBeVisible();
+  await expect(page.getByText('3. Vérification du BMS')).toHaveCount(0);
+
+  await preset.selectOption('battery_6v');
+  await expect(page.getByText(/2 batteries ×/)).toBeVisible();
 });

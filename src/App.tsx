@@ -349,6 +349,10 @@ export default function App() {
   const totalCellsCost = Number((unitCellPrice * totalCells).toFixed(2));
   const totalPackCost = Number((totalCellsCost + bmsPrice).toFixed(2));
 
+  const isMonoblocPreset = ['lead_acid_12v', 'lifepo4_12v', 'battery_6v'].includes(selectedPresetId);
+  const unitLabel = isMonoblocPreset ? 'batterie' : 'cellule';
+  const unitLabelPlural = isMonoblocPreset ? 'batteries' : 'cellules';
+
   const loadPowerWatts = devices.reduce((sum, d) => sum + (d.enabled && d.quantity > 0 ? d.watts * d.quantity : 0), 0);
   // Efficiency is configurable; default remains a conservative 90%.
   const nominalLoadCurrent = calculateLoadCurrent(loadPowerWatts, nominalTotalVoltage, systemEfficiencyPercent);
@@ -655,7 +659,7 @@ export default function App() {
                   <Layers className="w-4 h-4" /> Montage en Série (S)
                 </h3>
                 <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                  Relier le pôle <strong className="text-rose-400">Positif (+)</strong> d'une cellule au pôle <strong className="text-slate-400">Négatif (-)</strong> de la suivante.
+                  Relier le pôle <strong className="text-rose-400">Positif (+)</strong> d'un élément au pôle <strong className="text-slate-400">Négatif (-)</strong> du suivant.
                 </p>
               </div>
 
@@ -683,7 +687,7 @@ export default function App() {
                   <div className="min-w-0">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-400">Configuration du système</p>
                     <h2 className="mt-1 text-base font-bold text-white sm:text-lg">Construisez votre pack batterie</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">Définissez la cellule, l’architecture et les équipements, puis vérifiez les protections.</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-400">{`Définissez la ${unitLabel}, l’architecture et les équipements, puis vérifiez les protections.`}</p>
                   </div>
                   <span className="shrink-0 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-center">
                     <strong className="block text-sm font-bold text-cyan-300">{totalCells}</strong>
@@ -691,7 +695,7 @@ export default function App() {
                   </span>
                 </div>
                 <div className="mt-4 grid grid-cols-4 gap-1.5 text-center text-[10px] font-medium text-slate-400">
-                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2 text-cyan-300">1 · Cellule</span>
+                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2 text-cyan-300">{`1 · ${unitLabel}`}</span>
                   <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">2 · Pack</span>
                   <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">3 · Appareils</span>
                   <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">4 · Protections</span>
@@ -702,7 +706,7 @@ export default function App() {
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                    <Cpu className="w-4 h-4" /> 1. Type de Cellule & Chimie
+                    <Cpu className="w-4 h-4" /> {`1. Type de ${unitLabel} & Chimie`}
                   </h2>
                   <span className="text-[11px] text-slate-400 font-mono">Préréglage</span>
                 </div>
@@ -1061,7 +1065,7 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <ShieldAlert className="w-4 h-4" /> 3. Vérification du BMS
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-1">Renseigne uniquement les limites indiquées sur les fiches techniques du BMS et des cellules.</p>
+                  <p className="text-[11px] text-slate-400 mt-1">Renseigne uniquement les limites indiquées sur les fiches techniques du BMS et des éléments.</p>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div>
@@ -1088,17 +1092,17 @@ export default function App() {
                     <input id="voltcraft-field-09" type="number" min="0.1" step="1" placeholder="Mesure / fiche appareil" value={bmsPeakDemandA} onChange={(e) => setBmsPeakDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-10">Courant max. cellule (A)</label>
-                    <input id="voltcraft-field-10" type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-10">{`Courant max. ${unitLabel} (A)`}</label>
+                    <input id="voltcraft-field-10" type="number" min="0.1" step="1" placeholder={`Par ${unitLabel}`} value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-cell-discharge-rate">Décharge continue cellule (C)</label>
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-cell-discharge-rate">{`Décharge continue ${unitLabel} (C)`}</label>
                     <input id="voltcraft-cell-discharge-rate" type="number" min="0.1" step="0.1" placeholder="Fiche fabricant" value={cellMaxDischargeRateC} onChange={(e) => setCellMaxDischargeRateC(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-                    <p className="mt-1 text-[10px] text-slate-500">Courant calculé : capacité cellule (Ah) × taux C. Si les deux limites sont saisies, la plus faible est retenue.</p>
+                    <p className="mt-1 text-[10px] text-slate-500">Courant calculé : capacité {unitLabel} (Ah) × taux C. Si les deux limites sont saisies, la plus faible est retenue.</p>
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-25">Courant max. charge cellule (A)</label>
-                    <input id="voltcraft-field-25" type="number" min="0.1" step="0.1" placeholder="Par cellule · fiche fabricant" value={cellMaxChargeCurrentA} onChange={(e) => setCellMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-25">{`Courant max. charge ${unitLabel} (A)`}</label>
+                    <input id="voltcraft-field-25" type="number" min="0.1" step="0.1" placeholder={`Par ${unitLabel} · fiche fabricant`} value={cellMaxChargeCurrentA} onChange={(e) => setCellMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-11">Courant max. charge BMS (A)</label>
@@ -1131,12 +1135,12 @@ export default function App() {
                     <span className="block text-[10px] text-slate-400">À {curveMinTotalVoltage} V · nominal : {nominalLoadCurrent.toFixed(2)} A</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] text-slate-400">Limite cellules / groupe</span>
+                    <span className="block text-[10px] text-slate-400">{`Limite ${unitLabelPlural} / groupe`}</span>
                     <strong className="text-base text-white">{bmsCalculation.cellGroupMaxCurrentA === null ? 'Inconnue' : `${bmsCalculation.cellGroupMaxCurrentA.toFixed(2)} A`}</strong>
-                    <span className="block text-[10px] text-slate-400">{parallelCount}P × courant cellule</span>
+                    <span className="block text-[10px] text-slate-400">{parallelCount}P × courant {unitLabel}</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] text-slate-400">Limite cellules continu</span>
+                    <span className="block text-[10px] text-slate-400">{`Décharge continue des ${unitLabelPlural}`}</span>
                     <strong className="text-base text-white">{bmsCalculation.withinCellContinuousLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellContinuousLimit ? 'Dans la limite' : 'Dépassée'}</strong>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
@@ -1148,9 +1152,9 @@ export default function App() {
                     <strong className="text-base text-white">{bmsCalculation.withinBmsPeakLimit === null ? 'Non vérifiée' : bmsCalculation.withinBmsPeakLimit ? 'Dans la limite' : 'Dépassée'}</strong>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] text-slate-400">Limite charge cellules</span>
+                    <span className="block text-[10px] text-slate-400">{`Charge maximale des ${unitLabelPlural}`}</span>
                     <strong className="text-base text-white">{bmsCalculation.withinCellChargeLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellChargeLimit ? 'Dans la limite' : 'Dépassée'}</strong>
-                    <span className="block text-[10px] text-slate-400">{bmsCalculation.cellGroupMaxChargeCurrentA === null ? 'Courant cellule inconnu' : bmsCalculation.cellGroupMaxChargeCurrentA.toFixed(2) + ' A · ' + parallelCount + 'P'}</span>
+                    <span className="block text-[10px] text-slate-400">{bmsCalculation.cellGroupMaxChargeCurrentA === null ? `Courant ${unitLabel} inconnu` : bmsCalculation.cellGroupMaxChargeCurrentA.toFixed(2) + ' A · ' + parallelCount + 'P'}</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Courant de charge BMS</span>
@@ -1329,7 +1333,7 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-21">
-                      Prix unitaire cellule (€)
+                      {`Prix unitaire ${unitLabel} (€)`}
                     </label>
                     <input id="voltcraft-field-21"
                       type="number"
@@ -1339,7 +1343,7 @@ export default function App() {
                       onChange={(e) => setUnitCellPrice(boundedNumber(e.target.value, 0, 0, 1_000_000))}
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500"
                     />
-                    <span className="text-[10px] text-slate-400 mt-0.5 block">{totalCells} cellules × {unitCellPrice.toFixed(2)}€ = {totalCellsCost.toFixed(2)}€</span>
+                    <span className="text-[10px] text-slate-400 mt-0.5 block">{totalCells} {unitLabelPlural} × {unitCellPrice.toFixed(2)}€ = {totalCellsCost.toFixed(2)}€</span>
                   </div>
 
                   <div>
