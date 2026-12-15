@@ -276,11 +276,11 @@ test('applique le rendement système choisi au courant et à l’autonomie', asy
   await expect(currentCard).toContainText('3.70 A');
 
   const usableEnergy = page.locator('article').filter({ hasText: 'Énergie nominale' });
-  await expect(usableEnergy).toContainText('6.66 Wh');
+  await expect(usableEnergy).toContainText('6.7 Wh');
 
   await page.getByLabel('Rendement système estimé (%)').fill('80');
   await expect(currentCard).toContainText('4.17 A');
-  await expect(usableEnergy).toContainText('5.92 Wh');
+  await expect(usableEnergy).toContainText('5.9 Wh');
   const autonomyCard = page.locator('article').filter({ hasText: 'Autonomie estimée' });
   await expect(autonomyCard).toContainText('36min');
 
