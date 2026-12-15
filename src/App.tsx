@@ -189,6 +189,7 @@ export default function App() {
   const [bmsPeakCurrentA, setBmsPeakCurrentA] = useState<string>('');
   const [bmsPeakDemandA, setBmsPeakDemandA] = useState<string>('');
   const [cellMaxDischargeCurrentA, setCellMaxDischargeCurrentA] = useState<string>('');
+  const [cellMaxChargeCurrentA, setCellMaxChargeCurrentA] = useState<string>('');
   const [bmsMaxChargeCurrentA, setBmsMaxChargeCurrentA] = useState<string>('');
   const [chargeCurrentDemandA, setChargeCurrentDemandA] = useState<string>('');
   const [bmsMinVoltageV, setBmsMinVoltageV] = useState<string>('');
@@ -223,6 +224,7 @@ export default function App() {
     setBmsPeakCurrentA('');
     setBmsPeakDemandA('');
     setCellMaxDischargeCurrentA('');
+    setCellMaxChargeCurrentA('');
     setBmsMaxChargeCurrentA('');
     setChargeCurrentDemandA('');
     setBmsMinVoltageV('');
@@ -340,6 +342,7 @@ export default function App() {
     parallel: parallelCount,
     loadCurrentA: loadCurrent,
     ...(optionalPositiveNumber(cellMaxDischargeCurrentA) !== undefined ? { cellMaxDischargeCurrentA: optionalPositiveNumber(cellMaxDischargeCurrentA) } : {}),
+    ...(optionalPositiveNumber(cellMaxChargeCurrentA) !== undefined ? { cellMaxChargeCurrentA: optionalPositiveNumber(cellMaxChargeCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsContinuousCurrentA) !== undefined ? { bmsContinuousCurrentA: optionalPositiveNumber(bmsContinuousCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsPeakCurrentA) !== undefined ? { bmsPeakCurrentA: optionalPositiveNumber(bmsPeakCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsPeakDemandA) !== undefined ? { peakDemandA: optionalPositiveNumber(bmsPeakDemandA) } : {}),
@@ -995,6 +998,10 @@ export default function App() {
                     <input id="voltcraft-field-10" type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-15">Courant max. charge cellule (A)</label>
+                    <input id="voltcraft-field-15" type="number" min="0.1" step="0.1" placeholder="Par cellule · fiche fabricant" value={cellMaxChargeCurrentA} onChange={(e) => setCellMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-11">Courant max. charge BMS (A)</label>
                     <input id="voltcraft-field-11" type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsMaxChargeCurrentA} onChange={(e) => setBmsMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
@@ -1034,7 +1041,12 @@ export default function App() {
                     <strong className="text-base text-white">{bmsCalculation.withinBmsPeakLimit === null ? 'Non vérifiée' : bmsCalculation.withinBmsPeakLimit ? 'Dans la limite' : 'Dépassée'}</strong>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] text-slate-400">Courant de charge</span>
+                    <span className="block text-[10px] text-slate-400">Limite charge cellules</span>
+                    <strong className="text-base text-white">{bmsCalculation.withinCellChargeLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellChargeLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                    <span className="block text-[10px] text-slate-400">{bmsCalculation.cellGroupMaxChargeCurrentA === null ? 'Courant cellule inconnu' : bmsCalculation.cellGroupMaxChargeCurrentA.toFixed(2) + ' A · ' + parallelCount + 'P'}</span>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Courant de charge BMS</span>
                     <strong className="text-base text-white">{bmsCalculation.withinBmsChargeLimit === null ? 'Non vérifié' : bmsCalculation.withinBmsChargeLimit ? 'Dans la limite' : 'Dépassé'}</strong>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
