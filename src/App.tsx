@@ -629,8 +629,8 @@ export default function App() {
                 <div className="mt-4 grid grid-cols-4 gap-1.5 text-center text-[10px] font-medium text-slate-400">
                   <span className="rounded-lg bg-slate-800/80 px-1.5 py-2 text-cyan-300">1 · Cellule</span>
                   <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">2 · Pack</span>
-                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">3 · BMS</span>
-                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">4 · Câbles</span>
+                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">3 · Appareils</span>
+                  <span className="rounded-lg bg-slate-800/80 px-1.5 py-2">4 · Protections</span>
                 </div>
               </div>
 
@@ -830,8 +830,18 @@ export default function App() {
                   </div>
                 </div>
 
+              </div>
+
+              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                    <Smartphone className="w-4 h-4" /> 3. Appareils et consommations
+                  </h2>
+                  <span className="text-xs text-cyan-400 font-mono font-bold">{loadPowerWatts} W</span>
+                </div>
+
                 {/* Connected Devices Rows Manager */}
-                <div className="space-y-3 pt-3 border-t border-slate-800/80">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
                       <Smartphone className="w-3.5 h-3.5 text-cyan-400" /> Appareils adaptés ({devices.filter(d => d.enabled && d.quantity > 0).length})
