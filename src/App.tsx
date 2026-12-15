@@ -758,7 +758,7 @@ export default function App() {
                       onClick={() => setSeriesCount(Math.min(8, seriesCount + 1))}
                       aria-label="Augmenter le nombre de groupes en série"
                       disabled={seriesCount >= 8}
-                      className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation"
+                      className="min-h-11 min-w-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       +
                     </button>
@@ -782,7 +782,7 @@ export default function App() {
                       onClick={() => setParallelCount(Math.max(1, parallelCount - 1))}
                       aria-label="Diminuer le nombre de branches en parallèle"
                       disabled={parallelCount <= 1}
-                      className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation"
+                      className="min-h-11 min-w-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       -
                     </button>
@@ -799,7 +799,7 @@ export default function App() {
                       onClick={() => setParallelCount(Math.min(10, parallelCount + 1))}
                       aria-label="Augmenter le nombre de branches en parallèle"
                       disabled={parallelCount >= 10}
-                      className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation"
+                      className="min-h-11 min-w-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center font-bold text-lg text-slate-200 transition-all touch-manipulation disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       +
                     </button>
@@ -869,7 +869,7 @@ export default function App() {
                               onClick={() => updateDeviceQuantity(device.id, device.quantity - 1)}
                               aria-label={`Diminuer la quantité de ${device.name}`}
                               disabled={device.quantity <= 0}
-                              className="px-2 py-1 hover:bg-slate-800 text-slate-300 text-xs font-bold transition-colors"
+                              className="min-h-10 min-w-10 px-2 py-1 hover:bg-slate-800 text-slate-300 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               -
                             </button>
@@ -877,7 +877,7 @@ export default function App() {
                             <button
                               onClick={() => updateDeviceQuantity(device.id, device.quantity + 1)}
                               aria-label={`Augmenter la quantité de ${device.name}`}
-                              className="px-2 py-1 hover:bg-slate-800 text-slate-300 text-xs font-bold transition-colors"
+                              className="min-h-10 min-w-10 px-2 py-1 hover:bg-slate-800 text-slate-300 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               +
                             </button>
