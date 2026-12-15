@@ -334,19 +334,19 @@ export default function App() {
     ? calculateFuseRange(loadCurrent, equipmentFuseLimitValue, cableAmpacityValue)
     : null;
 
-  const isStepUpNeeded = boostTargetVoltage > nominalTotalVoltage;
   const boostOutputPower = loadPowerWatts;
-  const boostCalculation = boostOutputPower > 0 && nominalTotalVoltage > 0
+  const converterInputsValid = Number.isFinite(boostTargetVoltage) && boostTargetVoltage >= 3.3 &&
+    boostTargetVoltage <= 48 && Number.isFinite(boostEfficiency) &&
+    boostEfficiency >= 70 && boostEfficiency <= 98;
+  const boostCalculation = boostOutputPower > 0 && nominalTotalVoltage > 0 && converterInputsValid
     ? calculateConverter({ outputPowerW: boostOutputPower, inputVoltageV: nominalTotalVoltage, outputVoltageV: boostTargetVoltage, efficiencyPercent: boostEfficiency })
     : null;
-  const boostInputCurrent = boostCalculation?.inputCurrentA ?? 0;
-  const getBoostModuleRecommendation = (power: number) => {
-    if (power <= 15) return { name: "Module MT3608 ou FP6291", specs: "Entrée 2V-24V, Sortie réglable jusqu'à 28V, 2A max" };
-    if (power <= 50) return { name: "Module XL6009 / DS-D600", specs: "Entrée 5V-32V, Sortie 5V-35V, 4A max" };
-    if (power <= 150) return { name: "Convertisseur DC-DC Boost 150W", specs: "Avec radiateur aluminium, 10A max" };
-    return { name: "Module Boost Haute Puissance 400W+", specs: "Refroidissement actif, régulation thermique" };
-  };
-  const boostModule = getBoostModuleRecommendation(boostOutputPower);
+  const converterMode = boostTargetVoltage > nominalTotalVoltage
+    ? 'Élévation de tension (boost)'
+    : boostTargetVoltage < nominalTotalVoltage
+      ? 'Abaissement de tension (buck)'
+      : 'Tension nominale identique';
+  const boostInputCurrent = boostCalculation?.inputCurrentA ?? null;
 
   const autonomy = loadPowerWatts > 0
     ? calculateAutonomy({ energyWh: totalEnergyWh, loadPowerW: loadPowerWatts, usableDepthOfDischarge: batteryDepthOfDischarge, systemEfficiencyPercent: 90 })
@@ -1063,10 +1063,8 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <Cpu className="w-4 h-4" /> Solution Circuit Élévateur (Step-Up / Boost DC-DC)
                   </h2>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                    isStepUpNeeded ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                  }`}>
-                    {isStepUpNeeded ? 'Recommandé (Boost actif)' : 'Non requis (Tension suffisante)'}
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                    {converterMode}
                   </span>
                 </div>
 
@@ -1105,23 +1103,31 @@ export default function App() {
                 </div>
 
                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                    <span className="text-xs font-semibold text-slate-300">Module Recommandé :</span>
-                    <span className="text-xs font-bold text-cyan-300 font-mono">{boostModule.name}</span>
+                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-2 gap-2">
+                    <span className="text-xs font-semibold text-slate-300">Dimensionnement théorique</span>
+                    <span className="text-xs font-bold text-cyan-300 font-mono">{loadPowerWatts} W</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
-                    {boostModule.specs} &bull; Puissance de charge : <strong className="text-white">{loadPowerWatts}W</strong>.
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
-                    <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
-                      <span className="text-slate-400 block">Courant d'entrée (Batterie) :</span>
-                      <strong className="text-white font-mono text-xs">{boostInputCurrent.toFixed(2)} A</strong>
-                    </div>
-                    <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
-                      <span className="text-slate-400 block">Câblage raccordement :</span>
-                      <strong className="text-cyan-400 font-mono text-xs">IN (+/-) &rarr; OUT (+/-)</strong>
-                    </div>
-                  </div>
+                  {!converterInputsValid ? (
+                    <p className="text-[11px] text-amber-300">Valeurs invalides : la tension cible doit être comprise entre 3,3 et 48 V et le rendement entre 70 et 98 %.</p>
+                  ) : boostOutputPower <= 0 ? (
+                    <p className="text-[11px] text-slate-400">Active au moins un appareil pour calculer les courants théoriques.</p>
+                  ) : boostCalculation ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-2 text-[11px]">
+                        <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                          <span className="text-slate-400 block">Courant côté batterie</span>
+                          <strong className="text-white font-mono text-xs">{boostCalculation.inputCurrentA.toFixed(2)} A</strong>
+                        </div>
+                        <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                          <span className="text-slate-400 block">Courant côté sortie</span>
+                          <strong className="text-white font-mono text-xs">{boostCalculation.outputCurrentA.toFixed(2)} A</strong>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 leading-relaxed">
+                        {boostCalculation.warning} Vérifier aussi la plage de tension réelle du pack, les courants de pointe, les protections et le refroidissement.
+                      </p>
+                    </>
+                  ) : null}
                 </div>
               </div>
               )}
