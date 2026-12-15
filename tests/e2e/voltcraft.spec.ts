@@ -77,6 +77,33 @@ test('refuse les valeurs BMS invalides sans faire planter la simulation', async 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
+test('configure et valide la plage de tension du profil personnalisé', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('custom');
+  await page.getByLabel('Tension (V)').fill('12');
+  await page.getByLabel('Tension minimale par élément (V)').fill('10');
+
+  await expect(page.getByRole('alert').first()).toContainText('Plage de tension invalide');
+  await expect(page.getByText('Calcul câble et fusible suspendu')).toBeVisible();
+
+  await page.getByLabel('Tension maximale par élément (V)').fill('14');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+
+  const bmsSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: /Vérification du BMS/ }),
+  });
+  await expect(bmsSection.getByText('Courant continu maximal estimé').locator('..')).toContainText('4.63 A');
+  await expect(bmsSection.getByText('Courant continu maximal estimé').locator('..')).toContainText('À 10 V');
+
+  await page.getByLabel('Tension maximale par élément (V)').fill('11');
+  await expect(page.getByRole('alert').first()).toContainText('Plage de tension invalide');
+  await expect(bmsSection.getByText('Vérification BMS suspendue')).toBeVisible();
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
 test('dimensionne le courant continu à la tension minimale du pack', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
