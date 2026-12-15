@@ -34,10 +34,10 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then(response => {
+        .then(async response => {
           if (response.ok) {
-            const copy = response.clone();
-            caches.open(SHELL_CACHE).then(cache => cache.put('/', copy));
+            const cache = await caches.open(SHELL_CACHE);
+            await cache.put('/', response.clone());
           }
           return response;
         })
