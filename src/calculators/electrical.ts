@@ -58,6 +58,13 @@ const finitePositive = (value: number, name: string): void => {
   }
 };
 
+const finiteResult = (value: number, name: string): number => {
+  if (!Number.isFinite(value)) {
+    throw new RangeError(`${name} produced a non-finite result`);
+  }
+  return value;
+};
+
 const clampPercent = (value: number, name: string): void => {
   if (!Number.isFinite(value) || value <= 0 || value > 100) {
     throw new RangeError(`${name} must be greater than 0 and at most 100`);
@@ -74,7 +81,7 @@ export function calculateLoadCurrent(
   }
   finitePositive(voltageV, "voltageV");
   clampPercent(efficiencyPercent, "efficiencyPercent");
-  return powerW / (voltageV * (efficiencyPercent / 100));
+  return finiteResult(powerW / (voltageV * (efficiencyPercent / 100)), "load current");
 }
 
 export function calculateBatteryPack(input: BatteryPackInput): BatteryPackResult {
@@ -82,21 +89,23 @@ export function calculateBatteryPack(input: BatteryPackInput): BatteryPackResult
   finitePositive(input.cellCapacityAh, "cellCapacityAh");
   finitePositive(input.series, "series");
   finitePositive(input.parallel, "parallel");
-  if (!Number.isInteger(input.series) || !Number.isInteger(input.parallel)) {
-    throw new RangeError("series and parallel must be integers");
+  if (!Number.isSafeInteger(input.series) || !Number.isSafeInteger(input.parallel)) {
+    throw new RangeError("series and parallel must be safe integers");
   }
   const dod = input.usableDepthOfDischarge ?? 80;
   clampPercent(dod, "usableDepthOfDischarge");
 
   const nominalVoltage = input.cellVoltage * input.series;
   const capacityAh = input.cellCapacityAh * input.parallel;
-  const energyWh = nominalVoltage * capacityAh;
+  const energyWh = finiteResult(nominalVoltage * capacityAh, "battery energy");
+  const usableEnergyWh = finiteResult(energyWh * (dod / 100), "usable battery energy");
+  const totalCells = finiteResult(input.series * input.parallel, "total cell count");
   return {
     nominalVoltage,
     capacityAh,
     energyWh,
-    usableEnergyWh: energyWh * (dod / 100),
-    totalCells: input.series * input.parallel,
+    usableEnergyWh,
+    totalCells,
   };
 }
 
@@ -116,13 +125,17 @@ export function calculateCable(input: CableInput): CableResult {
   const hasAmpacityLimit = input.maxAmpacityA !== undefined;
   if (hasAmpacityLimit) finitePositive(input.maxAmpacityA as number, "maxAmpacityA");
 
+  const estimatedLossW = finiteResult(input.currentA * input.currentA * loopResistanceOhm, "cable power loss");
+  finiteResult(loopResistanceOhm, "cable loop resistance");
+  finiteResult(voltageDropV, "cable voltage drop");
+  finiteResult(voltageDropPercent, "cable voltage drop percentage");
   return {
     loopResistanceOhm,
     voltageDropV,
     voltageDropPercent,
     meetsVoltageDrop: voltageDropPercent <= maxDrop,
     meetsAmpacity: hasAmpacityLimit ? input.currentA <= (input.maxAmpacityA as number) : null,
-    estimatedLossW: input.currentA * input.currentA * loopResistanceOhm,
+    estimatedLossW,
   };
 }
 
@@ -135,7 +148,7 @@ export function calculateFuseRange(
   if (equipmentMaxFuseA !== undefined) finitePositive(equipmentMaxFuseA, "equipmentMaxFuseA");
   if (cableAmpacityA !== undefined) finitePositive(cableAmpacityA, "cableAmpacityA");
 
-  const designCurrentA = currentA * 1.25;
+  const designCurrentA = finiteResult(currentA * 1.25, "fuse design current");
   const standardRatings = [1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 125, 150, 175, 200, 250, 300, 400, 500];
   const minimumStandardRatingA = standardRatings.find((rating) => rating >= designCurrentA) ?? null;
   const limits = [equipmentMaxFuseA, cableAmpacityA].filter((value): value is number => value !== undefined);
@@ -179,8 +192,8 @@ export function calculateBms(input: {
 }) {
   finitePositive(input.series, "series");
   finitePositive(input.parallel, "parallel");
-  if (!Number.isInteger(input.series) || !Number.isInteger(input.parallel)) {
-    throw new RangeError("series and parallel must be integers");
+  if (!Number.isSafeInteger(input.series) || !Number.isSafeInteger(input.parallel)) {
+    throw new RangeError("series and parallel must be safe integers");
   }
   if (!Number.isFinite(input.loadCurrentA) || input.loadCurrentA < 0) {
     throw new RangeError("loadCurrentA must be a finite number greater than or equal to zero");
@@ -201,8 +214,8 @@ export function calculateBms(input: {
   })) {
     if (value !== undefined) finitePositive(value, name);
   }
-  if (input.bmsSeries !== undefined && !Number.isInteger(input.bmsSeries)) {
-    throw new RangeError("bmsSeries must be an integer");
+  if (input.bmsSeries !== undefined && !Number.isSafeInteger(input.bmsSeries)) {
+    throw new RangeError("bmsSeries must be a safe integer");
   }
   if (input.packMinVoltageV !== undefined && input.packMaxVoltageV !== undefined &&
       input.packMinVoltageV > input.packMaxVoltageV) {
@@ -217,7 +230,8 @@ export function calculateBms(input: {
     : input.cellMaxDischargeCurrentA * input.parallel;
   const cellGroupMaxChargeCurrentA = input.cellMaxChargeCurrentA === undefined
     ? null
-    : input.cellMaxChargeCurrentA * input.parallel;
+    : finiteResult(input.cellMaxChargeCurrentA * input.parallel, "cell group maximum charge current");
+  if (cellGroupMaxCurrentA !== null) finiteResult(cellGroupMaxCurrentA, "cell group maximum discharge current");
   const hasPackVoltageRange = input.packMinVoltageV !== undefined && input.packMaxVoltageV !== undefined;
   const hasBmsVoltageRange = input.bmsMinVoltageV !== undefined && input.bmsMaxVoltageV !== undefined;
   const withinCellContinuousLimit = cellGroupMaxCurrentA === null ? null : input.loadCurrentA <= cellGroupMaxCurrentA;
@@ -288,7 +302,7 @@ export function calculateAutonomy(input: {
   const usableEnergyWh = input.energyWh * (dod / 100) * (efficiency / 100);
   return {
     usableEnergyWh,
-    runtimeHours: usableEnergyWh / input.loadPowerW,
+    runtimeHours: finiteResult(usableEnergyWh / input.loadPowerW, "battery runtime"),
   };
 }
 
@@ -301,7 +315,8 @@ export function calculateConverter(input: ConverterInput) {
   if (input.maxOutputCurrentA !== undefined) finitePositive(input.maxOutputCurrentA, "maxOutputCurrentA");
 
   const inputCurrentA = input.outputPowerW / (input.inputVoltageV * (input.efficiencyPercent / 100));
-  const outputCurrentA = input.outputPowerW / input.outputVoltageV;
+  const outputCurrentA = finiteResult(input.outputPowerW / input.outputVoltageV, "converter output current");
+  finiteResult(inputCurrentA, "converter input current");
   return {
     inputCurrentA,
     outputCurrentA,
