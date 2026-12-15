@@ -1002,8 +1002,8 @@ export default function App() {
                     <input id="voltcraft-field-10" type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-15">Courant max. charge cellule (A)</label>
-                    <input id="voltcraft-field-15" type="number" min="0.1" step="0.1" placeholder="Par cellule · fiche fabricant" value={cellMaxChargeCurrentA} onChange={(e) => setCellMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-25">Courant max. charge cellule (A)</label>
+                    <input id="voltcraft-field-25" type="number" min="0.1" step="0.1" placeholder="Par cellule · fiche fabricant" value={cellMaxChargeCurrentA} onChange={(e) => setCellMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
                     <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-11">Courant max. charge BMS (A)</label>
