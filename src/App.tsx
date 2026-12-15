@@ -1067,7 +1067,7 @@ export default function App() {
                   </div>
                 </div>
                 <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 leading-relaxed">
-                  {bmsCalculation.warning} Une valeur absente reste non vérifiée. Le courant de pointe doit être renseigné séparément : aucune marge arbitraire n'est appliquée.
+                  {bmsCalculation.warning} Une valeur absente reste non vérifiée. Le courant continu suppose une charge à puissance constante et un rendement système de 90 %. Le courant de pointe doit être renseigné séparément : aucune marge arbitraire n'est appliquée.
                 </p>
               </section>
               )}
