@@ -349,7 +349,7 @@ test('déduit la limite continue cellule depuis le taux C fabricant', async ({ p
 
   await cellRateInput.fill('1');
   await expect(cellLimit).toContainText('2.50 A');
-  const cellStatus = page.getByText('Limite cellules continu').locator('..');
+  const cellStatus = page.getByText('Décharge continue des cellules').locator('..');
   await expect(cellStatus).toContainText('Dépassée');
 
   await cellRateInput.fill('2');
