@@ -263,3 +263,28 @@ test('borne les saisies numériques extrêmes sans interrompre la simulation', a
 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
+
+test('applique le rendement système choisi au courant et à l’autonomie', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  const bmsSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: /Vérification du BMS/ }),
+  });
+  const currentCard = bmsSection.getByText('Courant continu maximal estimé').locator('..');
+  await expect(currentCard).toContainText('3.70 A');
+
+  const usableEnergy = page.locator('article').filter({ hasText: 'Énergie nominale' });
+  await expect(usableEnergy).toContainText('6.7 Wh');
+
+  await page.getByLabel('Rendement système estimé (%)').fill('80');
+  await expect(currentCard).toContainText('4.17 A');
+  await expect(usableEnergy).toContainText('5.9 Wh');
+  const autonomyCard = page.locator('article').filter({ hasText: 'Autonomie estimée' });
+  await expect(autonomyCard).toContainText('36min');
+
+  await page.getByRole('button', { name: 'Réinitialiser la simulation' }).click();
+  await expect(page.getByLabel('Rendement système estimé (%)')).toHaveValue('90');
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});

@@ -217,6 +217,7 @@ export default function App() {
   const [animMode, setAnimMode] = useState<'discharge' | 'charge' | 'off'>('discharge');
   const [boostTargetVoltage, setBoostTargetVoltage] = useState<number>(12);
   const [boostEfficiency, setBoostEfficiency] = useState<number>(88);
+  const [systemEfficiencyPercent, setSystemEfficiencyPercent] = useState<number>(90);
   const [cableLengthM, setCableLengthM] = useState<string>('1');
   const [cableSectionMm2, setCableSectionMm2] = useState<string>('4');
   const [cableConductor, setCableConductor] = useState<'copper' | 'aluminium'>('copper');
@@ -345,7 +346,7 @@ export default function App() {
   const totalPackCost = Number((totalCellsCost + bmsPrice).toFixed(2));
 
   const loadPowerWatts = devices.reduce((sum, d) => sum + (d.enabled && d.quantity > 0 ? d.watts * d.quantity : 0), 0);
-  const systemEfficiencyPercent = 90;
+  // Efficiency is configurable; default remains a conservative 90%.
   const nominalLoadCurrent = calculateLoadCurrent(loadPowerWatts, nominalTotalVoltage, systemEfficiencyPercent);
   const maxLoadCurrent = voltageRangeValid
     ? calculateLoadCurrent(loadPowerWatts, minTotalVoltage, systemEfficiencyPercent)
@@ -471,6 +472,7 @@ export default function App() {
     setSeriesCount(1);
     setParallelCount(1);
     setZoomLevel(1);
+    setSystemEfficiencyPercent(90);
   };
 
   const exportSvgAsPng = () => {
@@ -1252,7 +1254,7 @@ export default function App() {
                   <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
                     <p className="text-[11px] font-medium text-slate-400">Énergie nominale</p>
                     <p className="flex items-baseline gap-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{totalEnergyWh >= 1000 ? (totalEnergyWh / 1000).toFixed(2) : totalEnergyWh}<span className="text-sm font-semibold text-cyan-400">{totalEnergyWh >= 1000 ? 'kWh' : 'Wh'}</span></p>
-                    <p className="text-[11px] leading-relaxed text-slate-400">Utilisable estimée : {(batteryPack.usableEnergyWh * 0.9).toFixed(0)} Wh</p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">Utilisable estimée : {(batteryPack.usableEnergyWh * (systemEfficiencyPercent / 100)).toFixed(1)} Wh</p>
                   </article>
                   <article className="min-w-0 rounded-xl border border-cyan-400/40 bg-cyan-500/10 p-3 shadow-inner shadow-cyan-950/30 sm:p-4 space-y-2">
                     <p className="flex items-center gap-1.5 text-[11px] font-semibold text-cyan-200"><Clock aria-hidden="true" className="h-3.5 w-3.5" /> Autonomie estimée</p>
@@ -1260,6 +1262,20 @@ export default function App() {
                     <p className="text-[11px] leading-relaxed text-cyan-300/80">Pour une charge de {loadPowerWatts} W</p>
                   </article>
                 </div>
+                  <div className="max-w-xs space-y-1.5">
+                    <label className="block text-xs font-medium text-slate-300" htmlFor="voltcraft-system-efficiency">Rendement système estimé (%)</label>
+                    <input
+                      id="voltcraft-system-efficiency"
+                      type="number"
+                      min="70"
+                      max="100"
+                      step="1"
+                      value={systemEfficiencyPercent}
+                      onChange={(e) => setSystemEfficiencyPercent(boundedNumber(e.target.value, 90, 70, 100))}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                    />
+                    <p className="text-[11px] leading-relaxed text-slate-500">Valeur par défaut : 90 %. Ce rendement s’applique au courant estimé, à l’énergie utilisable et à l’autonomie. Remplace-le par une valeur issue des fiches techniques si elle est connue.</p>
+                  </div>
                 <p className="text-[11px] leading-relaxed text-slate-500">Estimations théoriques : l’énergie réellement disponible dépend notamment des limites de décharge, du rendement et des conditions d’utilisation.</p>
               </section>
               )}
