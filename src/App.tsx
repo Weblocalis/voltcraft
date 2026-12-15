@@ -339,6 +339,26 @@ export default function App() {
     const parsed = Number(value);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
   };
+  const optionalPositiveInteger = (value: string): number | undefined => {
+    if (!value.trim()) return undefined;
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
+  };
+  const bmsSeriesValue = optionalPositiveInteger(bmsSeriesCount);
+  const bmsNumericInputs = [
+    bmsContinuousCurrentA,
+    bmsPeakCurrentA,
+    bmsPeakDemandA,
+    cellMaxDischargeCurrentA,
+    cellMaxChargeCurrentA,
+    bmsMaxChargeCurrentA,
+    chargeCurrentDemandA,
+    bmsMinVoltageV,
+    bmsMaxVoltageV,
+  ];
+  const hasInvalidBmsInput = bmsNumericInputs.some((value) =>
+    value.trim() !== '' && optionalPositiveNumber(value) === undefined
+  ) || (bmsSeriesCount.trim() !== '' && bmsSeriesValue === undefined);
   const bmsCalculation = calculateBms({
     series: seriesCount,
     parallel: parallelCount,
@@ -348,7 +368,7 @@ export default function App() {
     ...(optionalPositiveNumber(bmsContinuousCurrentA) !== undefined ? { bmsContinuousCurrentA: optionalPositiveNumber(bmsContinuousCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsPeakCurrentA) !== undefined ? { bmsPeakCurrentA: optionalPositiveNumber(bmsPeakCurrentA) } : {}),
     ...(optionalPositiveNumber(bmsPeakDemandA) !== undefined ? { peakDemandA: optionalPositiveNumber(bmsPeakDemandA) } : {}),
-    ...(bmsSeriesCount.trim() ? { bmsSeries: Number(bmsSeriesCount) } : {}),
+    ...(bmsSeriesValue !== undefined ? { bmsSeries: bmsSeriesValue } : {}),
     ...(bmsChemistry ? { packChemistry: chemistry, bmsChemistry } : {}),
     ...(optionalPositiveNumber(chargeCurrentDemandA) !== undefined ? { chargeCurrentDemandA: optionalPositiveNumber(chargeCurrentDemandA) } : {}),
     ...(optionalPositiveNumber(bmsMaxChargeCurrentA) !== undefined ? { bmsMaxChargeCurrentA: optionalPositiveNumber(bmsMaxChargeCurrentA) } : {}),
@@ -1024,6 +1044,11 @@ export default function App() {
                     <input id="voltcraft-field-14" type="number" min="0.1" step="0.1" placeholder="Fiche BMS" value={bmsMaxVoltageV} onChange={(e) => setBmsMaxVoltageV(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                 </div>
+                {hasInvalidBmsInput && (
+                  <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                    Une ou plusieurs valeurs BMS sont invalides et ne sont pas prises en compte. Saisis des nombres strictement positifs et un entier pour les groupes série.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Courant continu maximal estimé</span>
