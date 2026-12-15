@@ -485,6 +485,7 @@ export default function App() {
             onClick={handleReset}
             className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition-all shadow-sm"
             title="Réinitialiser"
+            aria-label="Réinitialiser la simulation"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Réinitialiser</span>
@@ -493,11 +494,12 @@ export default function App() {
       </header>
 
       {/* Mobile Navigation Tabs Bar */}
-      <div className="md:hidden sticky top-[57px] z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2 shadow-lg">
-        <div className="grid grid-cols-7 gap-1 bg-slate-950 p-1 rounded-xl text-[10px] font-medium">
+      <nav aria-label="Navigation du simulateur" className="md:hidden sticky top-[57px] z-30 border-b border-slate-800 bg-slate-900/95 px-3 py-2 shadow-lg backdrop-blur">
+        <div role="group" className="-mx-1 flex gap-1 overflow-x-auto rounded-xl bg-slate-950 p-1 text-xs font-medium [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             onClick={() => setMobileTab('all')}
-            className={`py-2 px-0.5 text-center rounded-lg transition-all ${
+            aria-pressed={mobileTab === 'all'}
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
               mobileTab === 'all' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-300'
             }`}
           >
@@ -505,7 +507,8 @@ export default function App() {
           </button>
           <button
             onClick={() => setMobileTab('config')}
-            className={`py-2 px-0.5 text-center rounded-lg transition-all ${
+            aria-pressed={mobileTab === 'config'}
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
               mobileTab === 'config' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-300'
             }`}
           >
@@ -513,7 +516,8 @@ export default function App() {
           </button>
           <button
             onClick={() => setMobileTab('schema')}
-            className={`py-2 px-0.5 text-center rounded-lg transition-all ${
+            aria-pressed={mobileTab === 'schema'}
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
               mobileTab === 'schema' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-300'
             }`}
           >
@@ -521,7 +525,8 @@ export default function App() {
           </button>
           <button
             onClick={() => setMobileTab('chart')}
-            className={`py-2 px-0.5 text-center rounded-lg transition-all ${
+            aria-pressed={mobileTab === 'chart'}
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
               mobileTab === 'chart' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-300'
             }`}
           >
@@ -529,7 +534,8 @@ export default function App() {
           </button>
           <button
             onClick={() => setMobileTab('cost')}
-            className={`py-2 px-0.5 text-center rounded-lg transition-all ${
+            aria-pressed={mobileTab === 'cost'}
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
               mobileTab === 'cost' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-300'
             }`}
           >
@@ -537,7 +543,8 @@ export default function App() {
           </button>
           <button
             onClick={() => setMobileTab('boost')}
-            className={`py-2 px-0.5 text-center rounded-lg transition-all ${
+            aria-pressed={mobileTab === 'boost'}
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
               mobileTab === 'boost' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-300'
             }`}
           >
@@ -545,14 +552,15 @@ export default function App() {
           </button>
           <button
             onClick={() => setMobileTab('guide')}
-            className={`py-2 px-0.5 text-center rounded-lg transition-all ${
+            aria-pressed={mobileTab === 'guide'}
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
               mobileTab === 'guide' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-300'
             }`}
           >
             Guide
           </button>
         </div>
-      </div>
+      </nav>
 
       {/* Main Content Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-5">
@@ -1334,6 +1342,7 @@ export default function App() {
                         onClick={() => setZoomLevel(Math.max(0.4, zoomLevel - 0.15))}
                         className="p-1.5 hover:bg-slate-800 text-slate-300 rounded-lg transition-colors touch-manipulation"
                         title="Dézoomer"
+                        aria-label="Dézoomer le schéma"
                       >
                         <ZoomOut className="w-3.5 h-3.5" />
                       </button>
@@ -1342,6 +1351,7 @@ export default function App() {
                         onClick={() => setZoomLevel(Math.min(1.8, zoomLevel + 0.15))}
                         className="p-1.5 hover:bg-slate-800 text-slate-300 rounded-lg transition-colors touch-manipulation"
                         title="Zoomer"
+                        aria-label="Zoomer le schéma"
                       >
                         <ZoomIn className="w-3.5 h-3.5" />
                       </button>
@@ -1349,6 +1359,7 @@ export default function App() {
                         onClick={() => setZoomLevel(1)}
                         className="p-1.5 hover:bg-slate-800 text-slate-300 rounded-lg transition-colors touch-manipulation"
                         title="Réinitialiser"
+                        aria-label="Réinitialiser le zoom du schéma"
                       >
                         <Maximize2 className="w-3.5 h-3.5" />
                       </button>
@@ -1428,6 +1439,8 @@ export default function App() {
                   
                   <div className="w-full flex justify-center items-center overflow-x-auto py-2">
                     <svg
+                      role="img"
+                      aria-label={`Schéma de principe d'un pack de batteries ${seriesCount} en série et ${parallelCount} en parallèle, tension nominale ${nominalTotalVoltage} volts.`}
                       ref={svgRef}
                       width={Math.max(620, parallelCount * (isCylindricalView ? 65 : 120) + 180)}
                       height={Math.max(420, seriesCount * (isCylindricalView ? 120 : 85) + 140)}
@@ -1452,6 +1465,9 @@ export default function App() {
                           .anim-charge {
                             stroke-dasharray: 6 6;
                             animation: flowAnimRev 0.8s linear infinite;
+                          }
+                          @media (prefers-reduced-motion: reduce) {
+                            .anim-discharge, .anim-charge { animation: none; }
                           }
                         `}</style>
                         <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
