@@ -18,9 +18,9 @@ concurrency:
 
 jobs:
   browser-simulations:
-    name: Parcours Chromium réels
+    name: Parcours multi-navigateurs
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       PLAYWRIGHT_TEST_BASE_URL: ${{ inputs.target_url != '' && inputs.target_url || 'https://voltcraft-8zb.pages.dev/' }}
       CI: 'true'
@@ -36,10 +36,10 @@ jobs:
       - name: Installer Playwright sans modifier les manifestes du projet
         run: npm install --no-save --package-lock=false @playwright/test
 
-      - name: Installer Chromium et ses dépendances système
-        run: npx playwright install --with-deps chromium
+      - name: Installer Chromium, Firefox, WebKit et leurs dépendances
+        run: npx playwright install --with-deps chromium firefox webkit
 
-      - name: Exécuter les simulations navigateur
+      - name: Exécuter les simulations dans les trois navigateurs
         run: npx playwright test
 
       - name: Publier rapports, captures et traces
