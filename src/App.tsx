@@ -659,7 +659,7 @@ export default function App() {
                   <Layers className="w-4 h-4" /> Montage en Série (S)
                 </h3>
                 <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                  Relier le pôle <strong className="text-rose-400">Positif (+)</strong> d'une cellule au pôle <strong className="text-slate-400">Négatif (-)</strong> de la suivante.
+                  Relier le pôle <strong className="text-rose-400">Positif (+)</strong> d'un élément au pôle <strong className="text-slate-400">Négatif (-)</strong> du suivant.
                 </p>
               </div>
 
@@ -1065,7 +1065,7 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <ShieldAlert className="w-4 h-4" /> 3. Vérification du BMS
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-1">Renseigne uniquement les limites indiquées sur les fiches techniques du BMS et des cellules.</p>
+                  <p className="text-[11px] text-slate-400 mt-1">Renseigne uniquement les limites indiquées sur les fiches techniques du BMS et des éléments.</p>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div>
