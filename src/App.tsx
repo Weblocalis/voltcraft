@@ -645,10 +645,10 @@ export default function App() {
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-300 mb-1.5" htmlFor="voltcraft-field-01">
                       Modèle de batterie ou cellule
                     </label>
-                    <select
+                    <select id="voltcraft-field-01"
                       value={selectedPresetId}
                       onChange={(e) => handlePresetChange(e.target.value)}
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
@@ -694,10 +694,10 @@ export default function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                     <div>
-                      <label className="block text-xs font-medium text-slate-300 mb-1">
+                      <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-02">
                         Tension (V)
                       </label>
-                      <input
+                      <input id="voltcraft-field-02"
                         type="number"
                         step="0.1"
                         min="1.2"
@@ -709,10 +709,10 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-300 mb-1">
+                      <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-03">
                         Capacité (Ah)
                       </label>
-                      <input
+                      <input id="voltcraft-field-03"
                         type="number"
                         step="0.5"
                         min="0.1"
@@ -723,10 +723,10 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-300 mb-1">
+                      <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-04">
                         Coût unit. (€)
                       </label>
-                      <input
+                      <input id="voltcraft-field-04"
                         type="number"
                         step="0.25"
                         min="0"
@@ -968,47 +968,47 @@ export default function App() {
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div>
-                    <label className="block text-slate-300 mb-1">Chimie du BMS</label>
-                    <select value={bmsChemistry} onChange={(e) => setBmsChemistry(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-white">
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-05">Chimie du BMS</label>
+                    <select id="voltcraft-field-05" value={bmsChemistry} onChange={(e) => setBmsChemistry(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-white">
                       <option value="">Non renseignée</option>
                       {[...new Set(PRESETS.map(p => p.chemistry))].map(value => <option key={value} value={value}>{value}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Groupes série BMS (S)</label>
-                    <input type="number" min="1" step="1" placeholder="Ex. 4" value={bmsSeriesCount} onChange={(e) => setBmsSeriesCount(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-06">Groupes série BMS (S)</label>
+                    <input id="voltcraft-field-06" type="number" min="1" step="1" placeholder="Ex. 4" value={bmsSeriesCount} onChange={(e) => setBmsSeriesCount(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">BMS continu max. (A)</label>
-                    <input type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsContinuousCurrentA} onChange={(e) => setBmsContinuousCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-07">BMS continu max. (A)</label>
+                    <input id="voltcraft-field-07" type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsContinuousCurrentA} onChange={(e) => setBmsContinuousCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">BMS pointe max. (A)</label>
-                    <input type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsPeakCurrentA} onChange={(e) => setBmsPeakCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-08">BMS pointe max. (A)</label>
+                    <input id="voltcraft-field-08" type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsPeakCurrentA} onChange={(e) => setBmsPeakCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Pointe demandée (A)</label>
-                    <input type="number" min="0.1" step="1" placeholder="Mesure / fiche appareil" value={bmsPeakDemandA} onChange={(e) => setBmsPeakDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-09">Pointe demandée (A)</label>
+                    <input id="voltcraft-field-09" type="number" min="0.1" step="1" placeholder="Mesure / fiche appareil" value={bmsPeakDemandA} onChange={(e) => setBmsPeakDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Courant max. cellule (A)</label>
-                    <input type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-10">Courant max. cellule (A)</label>
+                    <input id="voltcraft-field-10" type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Courant max. charge BMS (A)</label>
-                    <input type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsMaxChargeCurrentA} onChange={(e) => setBmsMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-11">Courant max. charge BMS (A)</label>
+                    <input id="voltcraft-field-11" type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsMaxChargeCurrentA} onChange={(e) => setBmsMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Courant de charge prévu (A)</label>
-                    <input type="number" min="0.1" step="1" placeholder="Chargeur" value={chargeCurrentDemandA} onChange={(e) => setChargeCurrentDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-12">Courant de charge prévu (A)</label>
+                    <input id="voltcraft-field-12" type="number" min="0.1" step="1" placeholder="Chargeur" value={chargeCurrentDemandA} onChange={(e) => setChargeCurrentDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Tension min. BMS (V)</label>
-                    <input type="number" min="0.1" step="0.1" placeholder="Fiche BMS" value={bmsMinVoltageV} onChange={(e) => setBmsMinVoltageV(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-13">Tension min. BMS (V)</label>
+                    <input id="voltcraft-field-13" type="number" min="0.1" step="0.1" placeholder="Fiche BMS" value={bmsMinVoltageV} onChange={(e) => setBmsMinVoltageV(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Tension max. BMS (V)</label>
-                    <input type="number" min="0.1" step="0.1" placeholder="Fiche BMS" value={bmsMaxVoltageV} onChange={(e) => setBmsMaxVoltageV(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-14">Tension max. BMS (V)</label>
+                    <input id="voltcraft-field-14" type="number" min="0.1" step="0.1" placeholder="Fiche BMS" value={bmsMaxVoltageV} onChange={(e) => setBmsMaxVoltageV(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -1065,35 +1065,35 @@ export default function App() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div>
-                    <label className="block text-slate-300 mb-1">Longueur aller (m)</label>
-                    <input type="number" min="0.1" step="0.1" value={cableLengthM} onChange={(e) => setCableLengthM(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-15">Longueur aller (m)</label>
+                    <input id="voltcraft-field-15" type="number" min="0.1" step="0.1" value={cableLengthM} onChange={(e) => setCableLengthM(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Section (mm²)</label>
-                    <input type="number" min="0.5" step="0.5" value={cableSectionMm2} onChange={(e) => setCableSectionMm2(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-16">Section (mm²)</label>
+                    <input id="voltcraft-field-16" type="number" min="0.5" step="0.5" value={cableSectionMm2} onChange={(e) => setCableSectionMm2(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Conducteur</label>
-                    <select value={cableConductor} onChange={(e) => setCableConductor(e.target.value as 'copper' | 'aluminium')} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-17">Conducteur</label>
+                    <select id="voltcraft-field-17" value={cableConductor} onChange={(e) => setCableConductor(e.target.value as 'copper' | 'aluminium')} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
                       <option value="copper">Cuivre</option>
                       <option value="aluminium">Aluminium</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Chute max. (%)</label>
-                    <select value={cableMaxDropPercent} onChange={(e) => setCableMaxDropPercent(Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-18">Chute max. (%)</label>
+                    <select id="voltcraft-field-18" value={cableMaxDropPercent} onChange={(e) => setCableMaxDropPercent(Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
                       <option value={2}>2 %</option>
                       <option value={3}>3 %</option>
                       <option value={5}>5 %</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Ampacité vérifiée (A)</label>
-                    <input type="number" min="0.1" step="1" placeholder="Fiche câble / installation" value={cableAmpacityA} onChange={(e) => setCableAmpacityA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-19">Ampacité vérifiée (A)</label>
+                    <input id="voltcraft-field-19" type="number" min="0.1" step="1" placeholder="Fiche câble / installation" value={cableAmpacityA} onChange={(e) => setCableAmpacityA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Fusible max. fabricant (A)</label>
-                    <input type="number" min="0.1" step="1" placeholder="Optionnel" value={equipmentMaxFuseA} onChange={(e) => setEquipmentMaxFuseA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-20">Fusible max. fabricant (A)</label>
+                    <input id="voltcraft-field-20" type="number" min="0.1" step="1" placeholder="Optionnel" value={equipmentMaxFuseA} onChange={(e) => setEquipmentMaxFuseA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                 </div>
 
@@ -1187,10 +1187,10 @@ export default function App() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1">
+                    <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-21">
                       Prix unitaire cellule (€)
                     </label>
-                    <input
+                    <input id="voltcraft-field-21"
                       type="number"
                       step="0.25"
                       min="0.1"
@@ -1202,10 +1202,10 @@ export default function App() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1">
+                    <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-22">
                       Boîtier & BMS (€)
                     </label>
-                    <input
+                    <input id="voltcraft-field-22"
                       type="number"
                       step="1"
                       min="0"
@@ -1248,10 +1248,10 @@ export default function App() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="block text-slate-300 mb-1 font-medium">
+                    <label className="block text-slate-300 mb-1 font-medium" htmlFor="voltcraft-field-23">
                       Tension de sortie cible (V)
                     </label>
-                    <input
+                    <input id="voltcraft-field-23"
                       type="number"
                       step="0.5"
                       min="3.3"
@@ -1264,10 +1264,10 @@ export default function App() {
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 mb-1 font-medium">
+                    <label className="block text-slate-300 mb-1 font-medium" htmlFor="voltcraft-field-24">
                       Rendement estimé du module (%)
                     </label>
-                    <input
+                    <input id="voltcraft-field-24"
                       type="number"
                       step="1"
                       min="70"
