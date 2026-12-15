@@ -312,3 +312,27 @@ test('applique la profondeur de décharge choisie à l’énergie et à l’auto
 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
+
+
+test('déduit la limite continue cellule depuis le taux C fabricant', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  const cellRateInput = page.getByLabel('Décharge continue cellule (C)');
+  const cellLimit = page.getByText('Limite cellules / groupe').locator('..');
+
+  await cellRateInput.fill('1');
+  await expect(cellLimit).toContainText('2.50 A');
+  const cellStatus = page.getByText('Limite cellules continu').locator('..');
+  await expect(cellStatus).toContainText('Dépassée');
+
+  await cellRateInput.fill('2');
+  await expect(cellLimit).toContainText('5.00 A');
+  await expect(cellStatus).toContainText('Dans la limite');
+
+  await page.getByLabel('Courant max. cellule (A)').fill('4');
+  await expect(cellLimit).toContainText('4.00 A');
+
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
