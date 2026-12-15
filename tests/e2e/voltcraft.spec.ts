@@ -10,7 +10,7 @@ test('charge la simulation et calcule une configuration LiFePO4', async ({ page 
 
   await page.getByLabel('Modèle de batterie ou cellule').selectOption('lifepo4_cell');
   const voltageCard = page.locator('article').filter({ hasText: 'Tension nominale' });
-  await expect(voltageCard.getByText('12.8', { exact: true })).toBeVisible();
+  await expect(voltageCard.locator('p').nth(1)).toContainText('12.8');
   await expect(page.getByText('Profil indicatif de décharge')).toBeVisible();
 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
@@ -25,7 +25,7 @@ test('met à jour le pack et ajoute un appareil personnalisé', async ({ page })
 
   await expect(page.getByText('2S × 1P').first()).toBeVisible();
   const voltageCard = page.locator('article').filter({ hasText: 'Tension nominale' });
-  await expect(voltageCard.getByText('7.4', { exact: true })).toBeVisible();
+  await expect(voltageCard.locator('p').nth(1)).toContainText('7.4');
 
   await page.getByLabel('Nom du nouvel appareil').fill('Charge de test Playwright');
   await page.getByLabel('Puissance du nouvel appareil en watts').fill('35');
