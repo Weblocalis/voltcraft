@@ -282,7 +282,7 @@ export default function App() {
         setUnitCellPrice(149.00);
         setBmsPrice(0.00);
       } else if (presetId === 'battery_6v') {
-        setSeriesCount(2);
+        setSeriesCount(1);
         setParallelCount(1);
         setUnitCellPrice(45.00);
         setBmsPrice(0.00);
