@@ -58,6 +58,34 @@ test('vérifie la compatibilité BMS lorsque les données fabricant sont complè
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
+test('dimensionne le courant continu à la tension minimale du pack', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('lifepo4_cell');
+
+  const bmsSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: /Vérification du BMS/ }),
+  });
+  await expect(bmsSection.getByText('Courant continu maximal estimé').locator('..')).toContainText('1.33 A');
+  await expect(bmsSection.getByText('Courant continu maximal estimé').locator('..')).toContainText('nominal : 1.04 A');
+
+  await page.getByLabel('BMS continu max. (A)').fill('1.2');
+  await expect(bmsSection.getByText('Limite BMS continu').locator('..')).toContainText('Dépassée');
+
+  await page.getByLabel('Ampacité vérifiée (A)').fill('1.5');
+  await page.getByLabel('Fusible max. fabricant (A)').fill('2');
+  const cableSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: /Câble et protection électrique/ }),
+  });
+  await expect(cableSection.getByText('Ampacité', { exact: true }).locator('..')).toContainText('Conforme');
+  await expect(cableSection.getByText('Fusible théorique min.').locator('..')).toContainText('2 A');
+  await expect(cableSection.getByText('Fusible théorique min.').locator('..')).toContainText('Limite connue dépassée');
+
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
 test('signale un BMS incompatible lorsque sa limite continue est trop faible', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -99,7 +127,7 @@ test('calcule les courants du convertisseur DC-DC', async ({ page }) => {
 
   await expect(page.getByText('Courant côté batterie')).toBeVisible();
   await expect(page.getByText('Courant côté sortie')).toBeVisible();
-  await expect(page.getByText('3.00 A', { exact: true })).toBeVisible();
+  await expect(page.getByText('3.70 A', { exact: true })).toBeVisible();
   await expect(page.getByText('0.42 A', { exact: true })).toBeVisible();
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
