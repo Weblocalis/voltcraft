@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -12,7 +12,6 @@ export default defineConfig({
   ],
   use: {
     baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'https://voltcraft-8zb.pages.dev/',
-    browserName: 'chromium',
     headless: true,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
@@ -20,6 +19,11 @@ export default defineConfig({
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
   },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  ],
   timeout: 45_000,
   expect: { timeout: 10_000 },
 });

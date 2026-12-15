@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('charge la simulation et calcule une configuration LiFePO4', async ({ page }) => {
-  const pageErrors = [];
+  const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.goto('/');
@@ -17,7 +17,7 @@ test('charge la simulation et calcule une configuration LiFePO4', async ({ page 
 });
 
 test('met à jour le pack et ajoute un appareil personnalisé', async ({ page }) => {
-  const pageErrors = [];
+  const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.goto('/');
@@ -36,8 +36,104 @@ test('met à jour le pack et ajoute un appareil personnalisé', async ({ page })
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
-test('reste utilisable sur mobile et permet de consulter le schéma', async ({ page }) => {
-  const pageErrors = [];
+test('vérifie la compatibilité BMS lorsque les données fabricant sont complètes', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('lifepo4_cell');
+  await page.getByLabel('Chimie du BMS').selectOption({ label: 'Lithium Fer Phosphate' });
+  await page.getByLabel('Groupes série BMS (S)').fill('4');
+  await page.getByLabel('BMS continu max. (A)').fill('20');
+  await page.getByLabel('BMS pointe max. (A)').fill('30');
+  await page.getByLabel('Pointe demandée (A)').fill('20');
+  await page.getByLabel('Courant max. cellule (A)').fill('10');
+  await page.getByLabel('Courant max. charge cellule (A)').fill('5');
+  await page.getByLabel('Courant max. charge BMS (A)').fill('10');
+  await page.getByLabel('Courant de charge prévu (A)').fill('5');
+  await page.getByLabel('Tension min. BMS (V)').fill('10');
+  await page.getByLabel('Tension max. BMS (V)').fill('14.6');
+
+  await expect(page.getByText('Compatibilité globale BMS').locator('..')).toContainText('Compatible');
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
+test('signale un BMS incompatible lorsque sa limite continue est trop faible', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByLabel('BMS continu max. (A)').fill('0.5');
+
+  const bmsSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: /Vérification du BMS/ }),
+  });
+  await expect(bmsSection.getByText('Limite BMS continu').locator('..')).toContainText('Dépassée');
+  await expect(bmsSection.getByText('Compatibilité globale BMS').locator('..')).toContainText('Incompatible');
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
+test('signale une ampacité et un calibre de fusible incompatibles', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByLabel('Ampacité vérifiée (A)').fill('2');
+  await page.getByLabel('Fusible max. fabricant (A)').fill('3');
+
+  const cableSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: /Câble et protection électrique/ }),
+  });
+  await expect(cableSection.getByText('Ampacité', { exact: true }).locator('..')).toContainText('Dépassée');
+  await expect(cableSection.getByText('Fusible théorique min.').locator('..')).toContainText('Limite connue dépassée');
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
+test('calcule les courants du convertisseur DC-DC', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByLabel('Tension de sortie cible (V)').fill('24');
+  await page.getByLabel('Rendement estimé du module (%)').fill('90');
+
+  await expect(page.getByText('Courant côté batterie')).toBeVisible();
+  await expect(page.getByText('Courant côté sortie')).toBeVisible();
+  await expect(page.getByText('3.00 A', { exact: true })).toBeVisible();
+  await expect(page.getByText('0.42 A', { exact: true })).toBeVisible();
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
+test('réinitialise complètement la simulation', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Augmenter le nombre de groupes en série' }).click();
+  await page.getByRole('button', { name: 'Augmenter le nombre de branches en parallèle' }).click();
+  await page.getByLabel('Nom du nouvel appareil').fill('Appareil temporaire');
+  await page.getByRole('button', { name: "Ajouter l'appareil à la simulation" }).click();
+
+  await page.getByRole('button', { name: 'Réinitialiser la simulation' }).click();
+
+  await expect(page.getByText('1S × 1P').first()).toBeVisible();
+  await expect(page.getByText('Appareil temporaire')).toHaveCount(0);
+  await expect(page.getByText('10 Watts Total')).toBeVisible();
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
+test('ne contient aucun identifiant HTML dupliqué', async ({ page }) => {
+  await page.goto('/');
+  const duplicateIds = await page.locator('[id]').evaluateAll(elements => {
+    const ids = elements.map(element => element.id);
+    return ids.filter((id, index) => ids.indexOf(id) !== index);
+  });
+
+  expect(duplicateIds).toEqual([]);
+});
+
+test('reste utilisable sur mobile et permet de consulter le schéma et la courbe', async ({ page }) => {
+  const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.setViewportSize({ width: 390, height: 844 });
