@@ -1108,59 +1108,40 @@ export default function App() {
               
               {/* TOP RIGHT: Results Dashboard KPI Cards */}
               {(mobileTab === 'all' || mobileTab === 'config' || mobileTab === 'schema' || mobileTab === 'chart' || mobileTab === 'cost' || mobileTab === 'boost') && (
-              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                    <Zap className="w-4 h-4" /> Résultats & Autonomie Précise
-                  </h2>
-                  <span className="text-[11px] text-slate-400 font-mono">{totalCells} éléments ({seriesCount}S{parallelCount}P)</span>
+              <section aria-labelledby="results-heading" className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-4 shadow-xl sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-400">Synthèse du dimensionnement</p>
+                    <h2 id="results-heading" className="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
+                      <Zap aria-hidden="true" className="h-4 w-4 text-cyan-400" /> Résultats de votre pack
+                    </h2>
+                  </div>
+                  <span className="rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1.5 text-xs font-mono text-slate-300">{totalCells} éléments · {seriesCount}S × {parallelCount}P</span>
                 </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                  <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span className="text-[11px] text-slate-400 font-medium block">Tension Nom.</span>
-                    <div className="text-lg sm:text-xl font-extrabold text-white flex items-baseline gap-1">
-                      {nominalTotalVoltage} <span className="text-xs font-normal text-cyan-400">V</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 block font-mono truncate">
-                      {minTotalVoltage}V - {maxTotalVoltage}V
-                    </span>
-                  </div>
-
-                  <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span className="text-[11px] text-slate-400 font-medium block">Capacité</span>
-                    <div className="text-lg sm:text-xl font-extrabold text-white flex items-baseline gap-1">
-                      {totalCapacity} <span className="text-xs font-normal text-cyan-400">Ah</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 block font-mono truncate">
-                      {parallelCount} branches en par.
-                    </span>
-                  </div>
-
-                  <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
-                    <span className="text-[11px] text-slate-400 font-medium block">Énergie Totale</span>
-                    <div className="text-lg sm:text-xl font-extrabold text-white flex items-baseline gap-1">
-                      {totalEnergyWh >= 1000 ? (totalEnergyWh / 1000).toFixed(2) : totalEnergyWh} <span className="text-xs font-normal text-cyan-400">{totalEnergyWh >= 1000 ? 'kWh' : 'Wh'}</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 block font-mono">
-                      {totalEnergyWh} Wh nominaux · {(batteryPack.usableEnergyWh * 0.9).toFixed(0)} Wh estimés utilisables
-                    </span>
-                  </div>
-
-                  {/* Autonomy Hours & Minutes KPI */}
-                  <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-3 space-y-1 shadow-md">
-                    <span className="text-[11px] text-cyan-300 font-bold block flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" /> Autonomie Estimée
-                    </span>
-                    <div className="text-lg sm:text-xl font-extrabold text-cyan-200">
-                      {runtimeHours}h {runtimeMinutes}min
-                    </div>
-                    <span className="text-[10px] text-cyan-400 block font-mono truncate">
-                      Pour {loadPowerWatts}W cumulés
-                    </span>
-                  </div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
+                    <p className="text-[11px] font-medium text-slate-400">Tension nominale</p>
+                    <p className="flex items-baseline gap-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{nominalTotalVoltage}<span className="text-sm font-semibold text-cyan-400">V</span></p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">{minTotalVoltage} à {maxTotalVoltage} V</p>
+                  </article>
+                  <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
+                    <p className="text-[11px] font-medium text-slate-400">Capacité totale</p>
+                    <p className="flex items-baseline gap-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{totalCapacity}<span className="text-sm font-semibold text-cyan-400">Ah</span></p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">{parallelCount} branche{parallelCount > 1 ? 's' : ''} en parallèle</p>
+                  </article>
+                  <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
+                    <p className="text-[11px] font-medium text-slate-400">Énergie nominale</p>
+                    <p className="flex items-baseline gap-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{totalEnergyWh >= 1000 ? (totalEnergyWh / 1000).toFixed(2) : totalEnergyWh}<span className="text-sm font-semibold text-cyan-400">{totalEnergyWh >= 1000 ? 'kWh' : 'Wh'}</span></p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">Utilisable estimée : {(batteryPack.usableEnergyWh * 0.9).toFixed(0)} Wh</p>
+                  </article>
+                  <article className="min-w-0 rounded-xl border border-cyan-400/40 bg-cyan-500/10 p-3 shadow-inner shadow-cyan-950/30 sm:p-4 space-y-2">
+                    <p className="flex items-center gap-1.5 text-[11px] font-semibold text-cyan-200"><Clock aria-hidden="true" className="h-3.5 w-3.5" /> Autonomie estimée</p>
+                    <p className="text-2xl font-bold tracking-tight text-cyan-100 sm:text-3xl">{runtimeHours}<span className="text-sm">h</span> {runtimeMinutes}<span className="text-sm">min</span></p>
+                    <p className="text-[11px] leading-relaxed text-cyan-300/80">Pour une charge de {loadPowerWatts} W</p>
+                  </article>
                 </div>
-              </div>
+                <p className="text-[11px] leading-relaxed text-slate-500">Estimations théoriques : l’énergie réellement disponible dépend notamment des limites de décharge, du rendement et des conditions d’utilisation.</p>
+              </section>
               )}
 
               {/* COST ESTIMATION SECTION */}
