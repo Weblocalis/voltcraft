@@ -95,6 +95,42 @@ test("BMS rejects invalid topology and manufacturer limits", () => {
   assert.throws(() => calculateBms({ series: 4, parallel: 1, loadCurrentA: 10, bmsSeries: 2.5 }), RangeError);
 });
 
+test("BMS validates charge current and full pack voltage range", () => {
+  const valid = calculateBms({
+    series: 4, parallel: 2, loadCurrentA: 20,
+    chargeCurrentDemandA: 15, bmsMaxChargeCurrentA: 20,
+    packMinVoltageV: 10, packMaxVoltageV: 14.6,
+    bmsMinVoltageV: 9, bmsMaxVoltageV: 15,
+  });
+  assert.equal(valid.withinBmsChargeLimit, true);
+  assert.equal(valid.voltageRangeCompatible, true);
+
+  const invalid = calculateBms({
+    series: 4, parallel: 2, loadCurrentA: 20,
+    chargeCurrentDemandA: 25, bmsMaxChargeCurrentA: 20,
+    packMinVoltageV: 10, packMaxVoltageV: 14.6,
+    bmsMinVoltageV: 11, bmsMaxVoltageV: 14,
+  });
+  assert.equal(invalid.withinBmsChargeLimit, false);
+  assert.equal(invalid.voltageRangeCompatible, false);
+});
+
+test("BMS leaves incomplete charge and voltage specifications unverified", () => {
+  const result = calculateBms({
+    series: 4, parallel: 1, loadCurrentA: 5,
+    chargeCurrentDemandA: 4, packMinVoltageV: 10, packMaxVoltageV: 14.6,
+  });
+  assert.equal(result.withinBmsChargeLimit, null);
+  assert.equal(result.voltageRangeCompatible, null);
+});
+
+test("BMS rejects inverted voltage ranges", () => {
+  assert.throws(() => calculateBms({
+    series: 4, parallel: 1, loadCurrentA: 5,
+    packMinVoltageV: 15, packMaxVoltageV: 10,
+  }), RangeError);
+});
+
 test("autonomy accounts for usable capacity and system efficiency", () => {
   const result = calculateAutonomy({ energyWh: 1000, loadPowerW: 100, usableDepthOfDischarge: 80, systemEfficiencyPercent: 90 });
   assert.equal(result.usableEnergyWh, 720);
