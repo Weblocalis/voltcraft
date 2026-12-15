@@ -71,6 +71,12 @@ test("BMS checks parallel cell capability and manufacturer limits without inferr
     bmsSeries: 4,
     packChemistry: "LiFePO4",
     bmsChemistry: "LiFePO4",
+    chargeCurrentDemandA: 15,
+    bmsMaxChargeCurrentA: 20,
+    packMinVoltageV: 10,
+    packMaxVoltageV: 14.6,
+    bmsMinVoltageV: 9,
+    bmsMaxVoltageV: 15,
   });
   assert.equal(result.cellGroupMaxCurrentA, 40);
   assert.equal(result.withinCellContinuousLimit, true);
@@ -78,7 +84,32 @@ test("BMS checks parallel cell capability and manufacturer limits without inferr
   assert.equal(result.withinBmsPeakLimit, true);
   assert.equal(result.seriesCompatible, true);
   assert.equal(result.chemistryCompatible, true);
+  assert.equal(result.compatibility, true);
   assert.equal(result.peakCurrentRequiredA, 70);
+});
+
+test("BMS overall compatibility fails when a known voltage or current limit is exceeded", () => {
+  const result = calculateBms({
+    series: 4,
+    parallel: 2,
+    loadCurrentA: 30,
+    cellMaxDischargeCurrentA: 20,
+    bmsContinuousCurrentA: 25,
+    bmsPeakCurrentA: 80,
+    peakDemandA: 70,
+    bmsSeries: 4,
+    packChemistry: "LiFePO4",
+    bmsChemistry: "LiFePO4",
+    chargeCurrentDemandA: 15,
+    bmsMaxChargeCurrentA: 20,
+    packMinVoltageV: 10,
+    packMaxVoltageV: 14.6,
+    bmsMinVoltageV: 11,
+    bmsMaxVoltageV: 15,
+  });
+  assert.equal(result.withinBmsContinuousLimit, false);
+  assert.equal(result.voltageRangeCompatible, false);
+  assert.equal(result.compatibility, false);
 });
 
 test("BMS leaves missing manufacturer data unverified", () => {

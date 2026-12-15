@@ -1043,7 +1043,7 @@ export default function App() {
                     <span className="block text-[10px] text-slate-400">Pack : {minTotalVoltage}–{maxTotalVoltage} V</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] text-slate-400">Compatibilité BMS</span>
+                    <span className="block text-[10px] text-slate-400">Compatibilité globale BMS</span>
                     <strong className="text-base text-white">{bmsCalculation.compatibility === null ? 'Non vérifiée' : bmsCalculation.compatibility ? 'Compatible' : 'Incompatible'}</strong>
                   </div>
                 </div>
@@ -1562,7 +1562,7 @@ export default function App() {
                               y1={bottomBusY}
                               x2={rightX}
                               y2={bottomBusY}
-                              stroke="#64748b"
+                              stroke="#38bdf8"
                               strokeWidth="4"
                               className={animMode === 'discharge' ? 'anim-discharge' : animMode === 'charge' ? 'anim-charge' : ''}
                             />
