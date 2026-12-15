@@ -185,6 +185,7 @@ export default function App() {
   const [maxVoltage, setMaxVoltage] = useState<number>(4.2);
   const [minVoltage, setMinVoltage] = useState<number>(3.0);
   const [unitCapacity, setUnitCapacity] = useState<number>(2.5);
+  const [usableDepthOfDischarge, setUsableDepthOfDischarge] = useState<number>(80);
   const [chemistry, setChemistry] = useState<string>('Lithium-ion (NMC/NCR)');
   const [isCylindricalView, setIsCylindricalView] = useState<boolean>(true);
   
@@ -247,6 +248,11 @@ export default function App() {
       setMaxVoltage(found.maxVoltage);
       setMinVoltage(found.minVoltage);
       setUnitCapacity(found.defaultCapacity);
+      setUsableDepthOfDischarge(
+        presetId === 'lead_acid_12v' || presetId === 'battery_6v' ? 50
+          : presetId === 'lifepo4_cell' || presetId === 'lifepo4_12v' ? 90
+            : 80
+      );
       setChemistry(found.chemistry);
       setIsCylindricalView(!!found.isCylindrical);
       
@@ -325,11 +331,7 @@ export default function App() {
     unitVoltage <= maxVoltage;
   const curveMinTotalVoltage = voltageRangeValid ? minTotalVoltage : nominalTotalVoltage;
   const curveMaxTotalVoltage = voltageRangeValid ? maxTotalVoltage : nominalTotalVoltage;
-  const batteryDepthOfDischarge = chemistry.includes('Plomb') || chemistry.includes('6V')
-    ? 50
-    : chemistry.includes('LiFePO4')
-      ? 90
-      : 80;
+  const batteryDepthOfDischarge = usableDepthOfDischarge;
   const batteryPack = calculateBatteryPack({
     cellVoltage: unitVoltage,
     cellCapacityAh: unitCapacity,
@@ -782,6 +784,22 @@ export default function App() {
                         onChange={(e) => setUnitCapacity(boundedNumber(e.target.value, 1, 0.1, 1000))}
                         className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                       />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-depth-of-discharge">
+                        Profondeur de décharge utilisable (%)
+                      </label>
+                      <input
+                        id="voltcraft-depth-of-discharge"
+                        type="number"
+                        min="1"
+                        max="100"
+                        step="1"
+                        value={usableDepthOfDischarge}
+                        onChange={(e) => setUsableDepthOfDischarge(boundedNumber(e.target.value, 80, 1, 100))}
+                        className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                      />
+                      <p className="mt-1 text-[10px] leading-relaxed text-slate-500">Valeur indicative : respecte la limite recommandée par le fabricant de la batterie.</p>
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="voltcraft-field-04">
