@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "VoltCraft – Simulateur et dimensionnement de batteries",
+  "short_name": "VoltCraft",
+  "description": "Simulateur de pré-dimensionnement de packs batteries, autonomie, BMS, câbles et protections.",
+  "lang": "fr-FR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
