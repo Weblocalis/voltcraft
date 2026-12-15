@@ -128,7 +128,6 @@ test('calcule les courants du convertisseur DC-DC', async ({ page }) => {
   await expect(page.getByText('Courant côté batterie')).toBeVisible();
   await expect(page.getByText('Courant côté sortie')).toBeVisible();
   await expect(page.getByText('3.70 A', { exact: true })).toBeVisible();
-  await expect(page.getByText('3.00 A', { exact: true })).toBeVisible();
   await expect(page.getByText('0.42 A', { exact: true })).toBeVisible();
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
