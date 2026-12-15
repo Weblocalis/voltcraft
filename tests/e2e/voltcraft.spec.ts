@@ -16,6 +16,31 @@ test('charge la simulation et calcule une configuration LiFePO4', async ({ page 
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
+test('conserve les tensions et capacités nominales des profils prédéfinis', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  const cases = [
+    { id: 'li_ion_18650', voltage: '3.7', capacity: '2.5' },
+    { id: 'lifepo4_cell', voltage: '12.8', capacity: '100' },
+    { id: 'lead_acid_12v', voltage: '12', capacity: '50' },
+    { id: 'lifepo4_12v', voltage: '12.8', capacity: '100' },
+    { id: 'battery_6v', voltage: '12', capacity: '200' },
+  ];
+
+  const voltageCard = page.locator('article').filter({ hasText: 'Tension nominale' });
+  const capacityCard = page.locator('article').filter({ hasText: 'Capacité totale' });
+
+  for (const profile of cases) {
+    await page.getByLabel('Modèle de batterie ou cellule').selectOption(profile.id);
+    await expect(voltageCard.locator('p').nth(1)).toContainText(profile.voltage);
+    await expect(capacityCard.locator('p').nth(1)).toContainText(profile.capacity);
+  }
+
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
 test('met à jour le pack et ajoute un appareil personnalisé', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
