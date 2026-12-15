@@ -435,31 +435,35 @@ export default function App() {
     const svgElement = svgRef.current;
     const svgString = new XMLSerializer().serializeToString(svgElement);
     const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    const URL = window.URL || window.webkitURL || window;
-    const blobURL = URL.createObjectURL(svgBlob);
+    const blobURL = window.URL.createObjectURL(svgBlob);
     
     const image = new Image();
     image.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = svgElement.clientWidth * 2 || 1200;
-      canvas.height = svgElement.clientHeight * 2 || 800;
-      const context = canvas.getContext('2d');
-      if (context) {
-        context.fillStyle = '#090d16';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        
-        const png = canvas.toDataURL('image/png');
-        const downloadLink = document.createElement('a');
-        downloadLink.href = png;
-        downloadLink.download = `schema_batterie_${seriesCount}S${parallelCount}P_${nominalTotalVoltage}V.png`;
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-        setCopiedNotification(true);
-        setTimeout(() => setCopiedNotification(false), 3000);
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = svgElement.clientWidth * 2 || 1200;
+        canvas.height = svgElement.clientHeight * 2 || 800;
+        const context = canvas.getContext('2d');
+        if (context) {
+          context.fillStyle = '#090d16';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          
+          const png = canvas.toDataURL('image/png');
+          const downloadLink = document.createElement('a');
+          downloadLink.href = png;
+          downloadLink.download = `schema_batterie_${seriesCount}S${parallelCount}P_${nominalTotalVoltage}V.png`;
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+          setCopiedNotification(true);
+          setTimeout(() => setCopiedNotification(false), 3000);
+        }
+      } finally {
+        window.URL.revokeObjectURL(blobURL);
       }
     };
+    image.onerror = () => window.URL.revokeObjectURL(blobURL);
     image.src = blobURL;
   };
 
@@ -1315,10 +1319,13 @@ export default function App() {
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                    <LineChartIcon className="w-4 h-4" /> Courbe de Décharge de Tension en Fonction du Temps
+                    <LineChartIcon className="w-4 h-4" /> Profil indicatif de décharge
                   </h2>
                   <span className="text-[11px] text-slate-400 font-mono">{maxTotalVoltage}V → {minTotalVoltage}V</span>
                 </div>
+                <p className="text-[11px] leading-relaxed text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                  Illustration théorique par interpolation entre les tensions minimale et maximale. Ce profil ne provient pas d’une courbe constructeur et ne prédit pas la tension réelle sous charge.
+                </p>
 
                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 pt-4 h-[250px] sm:h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
