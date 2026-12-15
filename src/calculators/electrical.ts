@@ -156,6 +156,12 @@ export function calculateBms(input: {
   bmsSeries?: number;
   packChemistry?: string;
   bmsChemistry?: string;
+  chargeCurrentDemandA?: number;
+  bmsMaxChargeCurrentA?: number;
+  packMinVoltageV?: number;
+  packMaxVoltageV?: number;
+  bmsMinVoltageV?: number;
+  bmsMaxVoltageV?: number;
 }) {
   finitePositive(input.series, "series");
   finitePositive(input.parallel, "parallel");
@@ -171,15 +177,31 @@ export function calculateBms(input: {
     bmsPeakCurrentA: input.bmsPeakCurrentA,
     peakDemandA: input.peakDemandA,
     bmsSeries: input.bmsSeries,
+    chargeCurrentDemandA: input.chargeCurrentDemandA,
+    bmsMaxChargeCurrentA: input.bmsMaxChargeCurrentA,
+    packMinVoltageV: input.packMinVoltageV,
+    packMaxVoltageV: input.packMaxVoltageV,
+    bmsMinVoltageV: input.bmsMinVoltageV,
+    bmsMaxVoltageV: input.bmsMaxVoltageV,
   })) {
     if (value !== undefined) finitePositive(value, name);
   }
   if (input.bmsSeries !== undefined && !Number.isInteger(input.bmsSeries)) {
     throw new RangeError("bmsSeries must be an integer");
   }
+  if (input.packMinVoltageV !== undefined && input.packMaxVoltageV !== undefined &&
+      input.packMinVoltageV > input.packMaxVoltageV) {
+    throw new RangeError("packMinVoltageV must not exceed packMaxVoltageV");
+  }
+  if (input.bmsMinVoltageV !== undefined && input.bmsMaxVoltageV !== undefined &&
+      input.bmsMinVoltageV > input.bmsMaxVoltageV) {
+    throw new RangeError("bmsMinVoltageV must not exceed bmsMaxVoltageV");
+  }
   const cellGroupMaxCurrentA = input.cellMaxDischargeCurrentA === undefined
     ? null
     : input.cellMaxDischargeCurrentA * input.parallel;
+  const hasPackVoltageRange = input.packMinVoltageV !== undefined && input.packMaxVoltageV !== undefined;
+  const hasBmsVoltageRange = input.bmsMinVoltageV !== undefined && input.bmsMaxVoltageV !== undefined;
   return {
     continuousCurrentRequiredA: input.loadCurrentA,
     peakCurrentRequiredA: input.peakDemandA ?? null,
@@ -189,6 +211,13 @@ export function calculateBms(input: {
     withinBmsPeakLimit: input.peakDemandA === undefined || input.bmsPeakCurrentA === undefined
       ? null
       : input.peakDemandA <= input.bmsPeakCurrentA,
+    withinBmsChargeLimit: input.chargeCurrentDemandA === undefined || input.bmsMaxChargeCurrentA === undefined
+      ? null
+      : input.chargeCurrentDemandA <= input.bmsMaxChargeCurrentA,
+    voltageRangeCompatible: !hasPackVoltageRange || !hasBmsVoltageRange
+      ? null
+      : (input.bmsMinVoltageV as number) <= (input.packMinVoltageV as number) &&
+        (input.bmsMaxVoltageV as number) >= (input.packMaxVoltageV as number),
     seriesCompatible: input.bmsSeries === undefined ? null : input.series === input.bmsSeries,
     chemistryCompatible: input.packChemistry === undefined || input.bmsChemistry === undefined
       ? null
@@ -196,7 +225,7 @@ export function calculateBms(input: {
     compatibility: input.bmsSeries === undefined || input.packChemistry === undefined || input.bmsChemistry === undefined
       ? null
       : input.series === input.bmsSeries && input.packChemistry === input.bmsChemistry,
-    warning: "Vérifier également la plage de tension, le courant de charge, la durée de pointe, la température, l'équilibrage et les protections selon les fiches fabricants.",
+    warning: "Vérifier la durée de pointe, le courant de charge admissible des cellules, les seuils de coupure par cellule, la température, l'équilibrage et les protections selon les fiches fabricants.",
   };
 }
 
