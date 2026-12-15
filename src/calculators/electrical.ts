@@ -64,6 +64,19 @@ const clampPercent = (value: number, name: string): void => {
   }
 };
 
+export function calculateLoadCurrent(
+  powerW: number,
+  voltageV: number,
+  efficiencyPercent = 100,
+): number {
+  if (!Number.isFinite(powerW) || powerW < 0) {
+    throw new RangeError("powerW must be a finite number greater than or equal to zero");
+  }
+  finitePositive(voltageV, "voltageV");
+  clampPercent(efficiencyPercent, "efficiencyPercent");
+  return powerW / (voltageV * (efficiencyPercent / 100));
+}
+
 export function calculateBatteryPack(input: BatteryPackInput): BatteryPackResult {
   finitePositive(input.cellVoltage, "cellVoltage");
   finitePositive(input.cellCapacityAh, "cellCapacityAh");
