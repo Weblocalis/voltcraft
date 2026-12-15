@@ -1136,7 +1136,7 @@ export default function App() {
                   <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
                     <Zap className="w-4 h-4" /> 4. Câble et protection électrique
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-1">Pré-dimensionnement sur le courant maximal estimé à {curveMinTotalVoltage} V : {maxLoadCurrent.toFixed(2)} A (nominal : {nominalLoadCurrent.toFixed(2)} A).</p>
+                  <p className="text-[11px] text-slate-400 mt-1">{voltageRangeValid ? `Pré-dimensionnement sur le courant maximal estimé à ${curveMinTotalVoltage} V : ${maxLoadCurrent.toFixed(2)} A (nominal : ${nominalLoadCurrent.toFixed(2)} A).` : 'Pré-dimensionnement suspendu : plage de tension invalide.'}</p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
@@ -1231,7 +1231,7 @@ export default function App() {
                   <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
                     <p className="text-[11px] font-medium text-slate-400">Tension nominale</p>
                     <p className="flex items-baseline gap-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{nominalTotalVoltage}<span className="text-sm font-semibold text-cyan-400">V</span></p>
-                    <p className="text-[11px] leading-relaxed text-slate-400">{curveMinTotalVoltage} à {curveMaxTotalVoltage} V</p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">{voltageRangeValid ? `${curveMinTotalVoltage} à ${curveMaxTotalVoltage} V` : 'Plage à corriger'}</p>
                   </article>
                   <article className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:p-4 space-y-2">
                     <p className="text-[11px] font-medium text-slate-400">Capacité totale</p>
