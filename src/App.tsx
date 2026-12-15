@@ -189,6 +189,10 @@ export default function App() {
   const [bmsPeakCurrentA, setBmsPeakCurrentA] = useState<string>('');
   const [bmsPeakDemandA, setBmsPeakDemandA] = useState<string>('');
   const [cellMaxDischargeCurrentA, setCellMaxDischargeCurrentA] = useState<string>('');
+  const [bmsMaxChargeCurrentA, setBmsMaxChargeCurrentA] = useState<string>('');
+  const [chargeCurrentDemandA, setChargeCurrentDemandA] = useState<string>('');
+  const [bmsMinVoltageV, setBmsMinVoltageV] = useState<string>('');
+  const [bmsMaxVoltageV, setBmsMaxVoltageV] = useState<string>('');
 
   // Devices state
   const [devices, setDevices] = useState<ConnectedDevice[]>(DEVICES_BY_PRESET['li_ion_18650']);
@@ -219,6 +223,10 @@ export default function App() {
     setBmsPeakCurrentA('');
     setBmsPeakDemandA('');
     setCellMaxDischargeCurrentA('');
+    setBmsMaxChargeCurrentA('');
+    setChargeCurrentDemandA('');
+    setBmsMinVoltageV('');
+    setBmsMaxVoltageV('');
     const found = PRESETS.find(p => p.id === presetId);
     if (found) {
       setUnitVoltage(found.nominalVoltage);
@@ -337,6 +345,12 @@ export default function App() {
     ...(optionalPositiveNumber(bmsPeakDemandA) !== undefined ? { peakDemandA: optionalPositiveNumber(bmsPeakDemandA) } : {}),
     ...(bmsSeriesCount.trim() ? { bmsSeries: Number(bmsSeriesCount) } : {}),
     ...(bmsChemistry ? { packChemistry: chemistry, bmsChemistry } : {}),
+    ...(optionalPositiveNumber(chargeCurrentDemandA) !== undefined ? { chargeCurrentDemandA: optionalPositiveNumber(chargeCurrentDemandA) } : {}),
+    ...(optionalPositiveNumber(bmsMaxChargeCurrentA) !== undefined ? { bmsMaxChargeCurrentA: optionalPositiveNumber(bmsMaxChargeCurrentA) } : {}),
+    ...(optionalPositiveNumber(bmsMinVoltageV) !== undefined ? { bmsMinVoltageV: optionalPositiveNumber(bmsMinVoltageV) } : {}),
+    ...(optionalPositiveNumber(bmsMaxVoltageV) !== undefined ? { bmsMaxVoltageV: optionalPositiveNumber(bmsMaxVoltageV) } : {}),
+    packMinVoltageV: minTotalVoltage,
+    packMaxVoltageV: maxTotalVoltage,
   });
 
   const cableLengthValue = Number(cableLengthM);
@@ -919,6 +933,22 @@ export default function App() {
                     <label className="block text-slate-300 mb-1">Courant max. cellule (A)</label>
                     <input type="number" min="0.1" step="1" placeholder="Par cellule" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Courant max. charge BMS (A)</label>
+                    <input type="number" min="0.1" step="1" placeholder="Fiche BMS" value={bmsMaxChargeCurrentA} onChange={(e) => setBmsMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Courant de charge prévu (A)</label>
+                    <input type="number" min="0.1" step="1" placeholder="Chargeur" value={chargeCurrentDemandA} onChange={(e) => setChargeCurrentDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Tension min. BMS (V)</label>
+                    <input type="number" min="0.1" step="0.1" placeholder="Fiche BMS" value={bmsMinVoltageV} onChange={(e) => setBmsMinVoltageV(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-300 mb-1">Tension max. BMS (V)</label>
+                    <input type="number" min="0.1" step="0.1" placeholder="Fiche BMS" value={bmsMaxVoltageV} onChange={(e) => setBmsMaxVoltageV(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
@@ -941,6 +971,15 @@ export default function App() {
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Limite BMS en pointe</span>
                     <strong className="text-base text-white">{bmsCalculation.withinBmsPeakLimit === null ? 'Non vérifiée' : bmsCalculation.withinBmsPeakLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Courant de charge</span>
+                    <strong className="text-base text-white">{bmsCalculation.withinBmsChargeLimit === null ? 'Non vérifié' : bmsCalculation.withinBmsChargeLimit ? 'Dans la limite' : 'Dépassé'}</strong>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] text-slate-400">Plage de tension BMS</span>
+                    <strong className="text-base text-white">{bmsCalculation.voltageRangeCompatible === null ? 'Non vérifiée' : bmsCalculation.voltageRangeCompatible ? 'Couverte' : 'Incompatible'}</strong>
+                    <span className="block text-[10px] text-slate-400">Pack : {minTotalVoltage}–{maxTotalVoltage} V</span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] text-slate-400">Compatibilité BMS</span>
