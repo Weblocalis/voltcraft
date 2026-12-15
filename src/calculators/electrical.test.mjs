@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  calculateAutonomy,
+  calculateBatteryPack,
+  calculateBms,
+  calculateCable,
+  calculateConverter,
+  calculateFuseRange,
+} from "./electrical.ts";
+
+test("battery series increases voltage and parallel increases capacity", () => {
+  const pack = calculateBatteryPack({ cellVoltage: 3.2, cellCapacityAh: 100, series: 4, parallel: 2 });
+  assert.equal(pack.nominalVoltage, 12.8);
+  assert.equal(pack.capacityAh, 200);
+  assert.equal(pack.energyWh, 2560);
+  assert.equal(pack.usableEnergyWh, 2048);
+  assert.equal(pack.totalCells, 8);
+});
+
+test("battery pack rejects non-integer topology", () => {
+  assert.throws(() => calculateBatteryPack({ cellVoltage: 3.2, cellCapacityAh: 100, series: 4.5, parallel: 1 }), RangeError);
+});
+
+test("cable calculation includes outgoing and return conductors", () => {
+  const result = calculateCable({ currentA: 10, oneWayLengthM: 2, crossSectionMm2: 4, voltageV: 12, maxAmpacityA: 20 });
+  assert.ok(Math.abs(result.voltageDropV - 0.175) < 1e-9);
+  assert.equal(result.meetsAmpacity, true);
+  assert.equal(result.meetsVoltageDrop, false);
+});
+
+test("cable ampacity is unknown when installation limit is not supplied", () => {
+  const result = calculateCable({ currentA: 10, oneWayLengthM: 1, crossSectionMm2: 4, voltageV: 12 });
+  assert.equal(result.meetsAmpacity, null);
+});
+
+test("fuse helper reports equipment limit conflicts", () => {
+  const result = calculateFuseRange(18, 20);
+  assert.equal(result.minimumStandardRatingA, 25);
+  assert.equal(result.compatible, false);
+});
+
+test("BMS checks cell-group continuous discharge capability", () => {
+  const result = calculateBms({ series: 4, loadCurrentA: 30, cellMaxDischargeC: 2, cellCapacityAh: 20 });
+  assert.equal(result.cellGroupMaxCurrentA, 40);
+  assert.equal(result.withinCellContinuousLimit, true);
+  assert.equal(result.peakCurrentRequiredA, 45);
+});
+
+test("autonomy accounts for usable capacity and system efficiency", () => {
+  const result = calculateAutonomy({ energyWh: 1000, loadPowerW: 100, usableDepthOfDischarge: 80, systemEfficiencyPercent: 90 });
+  assert.equal(result.usableEnergyWh, 720);
+  assert.equal(result.runtimeHours, 7.2);
+});
+
+test("converter reports input and output current and limit checks", () => {
+  const result = calculateConverter({ outputPowerW: 120, inputVoltageV: 12, outputVoltageV: 24, efficiencyPercent: 90, maxInputCurrentA: 12, maxOutputCurrentA: 6 });
+  assert.ok(Math.abs(result.inputCurrentA - 11.1111111111) < 1e-8);
+  assert.equal(result.outputCurrentA, 5);
+  assert.equal(result.meetsInputCurrentLimit, true);
+  assert.equal(result.meetsOutputCurrentLimit, true);
+});
+
+test("invalid converter efficiency is rejected", () => {
+  assert.throws(() => calculateConverter({ outputPowerW: 100, inputVoltageV: 12, outputVoltageV: 24, efficiencyPercent: 0 }), RangeError);
+});
