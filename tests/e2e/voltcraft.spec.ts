@@ -48,10 +48,10 @@ test('affiche une énergie utilisable cohérente pour chaque profil batterie', a
   await page.goto('/');
   const cases = [
     { id: 'li_ion_18650', nominal: '9.3 Wh', usable: '6.7 Wh' },
-    { id: 'lifepo4_cell', nominal: '1.3 kWh', usable: '1036.8 Wh' },
+    { id: 'lifepo4_cell', nominal: '1.28 kWh', usable: '1036.8 Wh' },
     { id: 'lead_acid_12v', nominal: '600 Wh', usable: '270.0 Wh' },
-    { id: 'lifepo4_12v', nominal: '1.3 kWh', usable: '1036.8 Wh' },
-    { id: 'battery_6v', nominal: '2.4 kWh', usable: '1080.0 Wh' },
+    { id: 'lifepo4_12v', nominal: '1.28 kWh', usable: '1036.8 Wh' },
+    { id: 'battery_6v', nominal: '2.40 kWh', usable: '1080.0 Wh' },
   ];
 
   const energyCard = page.locator('article').filter({ hasText: 'Énergie nominale' });
