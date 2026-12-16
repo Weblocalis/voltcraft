@@ -57,7 +57,7 @@ test('affiche une énergie utilisable cohérente pour chaque profil batterie', a
   const energyCard = page.locator('article').filter({ hasText: 'Énergie nominale' });
   for (const profile of cases) {
     await page.getByLabel('Modèle de batterie ou cellule').selectOption(profile.id);
-    await expect(energyCard).toContainText(profile.nominal);
+    await expect(energyCard.locator('p').nth(1)).toContainText(profile.nominal.replace(/\\s/g, ''));
     await expect(energyCard).toContainText(`Utilisable estimée : ${profile.usable}`);
   }
 
