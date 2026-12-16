@@ -1195,6 +1195,63 @@ export default function App() {
               </section>
               )}
 
+              {/* MONOBLOC BATTERY CURRENT LIMITS */}
+              {(mobileTab === 'all' || mobileTab === 'config') && isMonoblocPreset && (
+                <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                  <div className="border-b border-slate-800 pb-3">
+                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                      <ShieldAlert className="w-4 h-4" /> 3. Limites fabricant de la batterie
+                    </h2>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      Renseigne les courants continus indiqués sur la fiche technique de la batterie. Pour deux batteries en série, le courant est identique dans chaque batterie.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div>
+                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-26">Courant max. décharge batterie (A)</label>
+                      <input id="voltcraft-field-26" type="number" min="0.1" max="1000000" step="0.1" placeholder="Fiche fabricant" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    </div>
+                    <div>
+                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-27">Courant max. charge batterie (A)</label>
+                      <input id="voltcraft-field-27" type="number" min="0.1" max="1000000" step="0.1" placeholder="Fiche fabricant" value={cellMaxChargeCurrentA} onChange={(e) => setCellMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    </div>
+                    <div>
+                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-28">Courant de charge prévu (A)</label>
+                      <input id="voltcraft-field-28" type="number" min="0.1" max="1000000" step="0.1" placeholder="Chargeur" value={chargeCurrentDemandA} onChange={(e) => setChargeCurrentDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                    </div>
+                  </div>
+                  {hasInvalidBmsInput && (
+                    <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                      Une ou plusieurs limites de courant de la batterie sont invalides. Saisis des nombres strictement positifs.
+                    </p>
+                  )}
+                  {voltageRangeValid ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <span className="block text-[10px] text-slate-400">Courant continu maximal estimé</span>
+                        <strong className="text-base text-white">{maxLoadCurrent.toFixed(2)} A</strong>
+                        <span className="block text-[10px] text-slate-400">À {curveMinTotalVoltage} V</span>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <span className="block text-[10px] text-slate-400">Limite de décharge fabricant</span>
+                        <strong className="text-base text-white">{bmsCalculation.withinCellContinuousLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellContinuousLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                        <span className="block text-[10px] text-slate-400">{bmsCalculation.cellGroupMaxCurrentA === null ? 'Courant maximal non renseigné' : bmsCalculation.cellGroupMaxCurrentA.toFixed(2) + ' A'}</span>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <span className="block text-[10px] text-slate-400">Limite de charge fabricant</span>
+                        <strong className="text-base text-white">{bmsCalculation.withinCellChargeLimit === null ? 'Non vérifiée' : bmsCalculation.withinCellChargeLimit ? 'Dans la limite' : 'Dépassée'}</strong>
+                        <span className="block text-[10px] text-slate-400">{bmsCalculation.cellGroupMaxChargeCurrentA === null ? 'Courant maximal non renseigné' : bmsCalculation.cellGroupMaxChargeCurrentA.toFixed(2) + ' A'}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                      Vérification suspendue : corrige d'abord la plage de tension de la batterie.
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-400">Les valeurs absentes restent non vérifiées. Respecte les limites continues de la fiche fabricant ; les courants de démarrage et les pointes doivent être évalués séparément.</p>
+                </section>
+              )}
+
               {/* CABLE AND FUSE PRE-DIMENSIONING */}
               {(mobileTab === 'all' || mobileTab === 'config') && (
               <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
