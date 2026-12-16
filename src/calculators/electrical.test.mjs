@@ -41,7 +41,7 @@ test("battery pack rejects non-integer topology", () => {
 });
 
 test("cable calculation includes outgoing and return conductors", () => {
-  const result = calculateCable({ currentA: 10, oneWayLengthM: 2, crossSectionMm2: 4, voltageV: 12, maxAmpacityA: 20 });
+  const result = calculateCable({ currentA: 10, oneWayLengthM: 2, crossSectionMm2: 4, voltageV: 12, maxDropPercent: 1, maxAmpacityA: 20 });
   assert.ok(Math.abs(result.voltageDropV - 0.175) < 1e-9);
   assert.equal(result.meetsAmpacity, true);
   assert.equal(result.meetsVoltageDrop, false);
@@ -240,7 +240,9 @@ test("rejects non-finite results from extreme but finite electrical inputs", () 
   assert.throws(() => calculateCable({
     currentA: 1e308, oneWayLengthM: 1e308, crossSectionMm2: Number.MIN_VALUE, voltageV: 12,
   }), RangeError);
-  assert.throws(() => calculateFuseRange(1e308), RangeError);
+  const oversizedFuseDemand = calculateFuseRange(1e308);
+  assert.equal(oversizedFuseDemand.minimumStandardRatingA, null);
+  assert.equal(oversizedFuseDemand.compatible, false);
   assert.throws(() => calculateAutonomy({
     energyWh: 1e308, loadPowerW: Number.MIN_VALUE, usableDepthOfDischarge: 100, systemEfficiencyPercent: 100,
   }), RangeError);
