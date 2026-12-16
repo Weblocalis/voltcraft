@@ -252,3 +252,48 @@ test("rejects non-finite results from extreme but finite electrical inputs", () 
     cellMaxDischargeCurrentA: 1e308,
   }), RangeError);
 });
+
+test("battery energy and autonomy stay consistent across the configured profile topologies", () => {
+  const profiles = [
+    { name: "Li-ion 18650", voltage: 3.7, capacity: 2.5, series: 1, parallel: 1, dod: 80, expectedEnergyWh: 9.25, expectedUsableWh: 6.66 },
+    { name: "LiFePO4 cell pack", voltage: 3.2, capacity: 100, series: 4, parallel: 1, dod: 90, expectedEnergyWh: 1280, expectedUsableWh: 1036.8 },
+    { name: "Lead-acid 12V monobloc", voltage: 12, capacity: 50, series: 1, parallel: 1, dod: 50, expectedEnergyWh: 600, expectedUsableWh: 270 },
+    { name: "LiFePO4 12V monobloc", voltage: 12.8, capacity: 100, series: 1, parallel: 1, dod: 90, expectedEnergyWh: 1280, expectedUsableWh: 1036.8 },
+    { name: "Two 6V batteries in series", voltage: 6, capacity: 200, series: 2, parallel: 1, dod: 50, expectedEnergyWh: 2400, expectedUsableWh: 1080 },
+  ];
+
+  for (const profile of profiles) {
+    const pack = calculateBatteryPack({
+      cellVoltage: profile.voltage,
+      cellCapacityAh: profile.capacity,
+      series: profile.series,
+      parallel: profile.parallel,
+      usableDepthOfDischarge: profile.dod,
+    });
+    const autonomy = calculateAutonomy({
+      energyWh: pack.energyWh,
+      loadPowerW: 100,
+      usableDepthOfDischarge: profile.dod,
+      systemEfficiencyPercent: 90,
+    });
+
+    assert.equal(pack.energyWh, profile.expectedEnergyWh, profile.name + " nominal energy");
+    assert.equal(pack.usableEnergyWh, profile.expectedEnergyWh * profile.dod / 100, profile.name + " usable energy before system losses");
+    assert.ok(Math.abs(autonomy.usableEnergyWh - profile.expectedUsableWh) < 1e-9, profile.name + " usable energy after system losses");
+    assert.ok(Math.abs(autonomy.runtimeHours - profile.expectedUsableWh / 100) < 1e-9, profile.name + " autonomy");
+  }
+});
+
+test("series topology changes pack voltage while parallel topology changes capacity and energy", () => {
+  const seriesPack = calculateBatteryPack({ cellVoltage: 3.2, cellCapacityAh: 100, series: 4, parallel: 1, usableDepthOfDischarge: 90 });
+  const parallelPack = calculateBatteryPack({ cellVoltage: 3.2, cellCapacityAh: 100, series: 4, parallel: 2, usableDepthOfDischarge: 90 });
+
+  assert.equal(seriesPack.nominalVoltage, 12.8);
+  assert.equal(seriesPack.capacityAh, 100);
+  assert.equal(seriesPack.energyWh, 1280);
+  assert.equal(parallelPack.nominalVoltage, 12.8);
+  assert.equal(parallelPack.capacityAh, 200);
+  assert.equal(parallelPack.energyWh, 2560);
+  assert.equal(parallelPack.usableEnergyWh, 2304);
+});
+
