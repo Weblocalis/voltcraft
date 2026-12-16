@@ -1208,16 +1208,16 @@ export default function App() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-26">Courant max. décharge batterie (A)</label>
-                      <input id="voltcraft-field-26" type="number" min="0.1" max="1000000" step="0.1" placeholder="Fiche fabricant" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-monobloc-discharge-current">Courant max. décharge batterie (A)</label>
+                      <input id="voltcraft-monobloc-discharge-current" type="number" min="0.1" max="1000000" step="0.1" placeholder="Fiche fabricant" value={cellMaxDischargeCurrentA} onChange={(e) => setCellMaxDischargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-27">Courant max. charge batterie (A)</label>
-                      <input id="voltcraft-field-27" type="number" min="0.1" max="1000000" step="0.1" placeholder="Fiche fabricant" value={cellMaxChargeCurrentA} onChange={(e) => setCellMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-monobloc-charge-current">Courant max. charge batterie (A)</label>
+                      <input id="voltcraft-monobloc-charge-current" type="number" min="0.1" max="1000000" step="0.1" placeholder="Fiche fabricant" value={cellMaxChargeCurrentA} onChange={(e) => setCellMaxChargeCurrentA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-field-28">Courant de charge prévu (A)</label>
-                      <input id="voltcraft-field-28" type="number" min="0.1" max="1000000" step="0.1" placeholder="Chargeur" value={chargeCurrentDemandA} onChange={(e) => setChargeCurrentDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                      <label className="block text-slate-300 mb-1" htmlFor="voltcraft-monobloc-charge-demand">Courant de charge prévu (A)</label>
+                      <input id="voltcraft-monobloc-charge-demand" type="number" min="0.1" max="1000000" step="0.1" placeholder="Chargeur" value={chargeCurrentDemandA} onChange={(e) => setChargeCurrentDemandA(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                     </div>
                   </div>
                   {hasInvalidBmsInput && (
