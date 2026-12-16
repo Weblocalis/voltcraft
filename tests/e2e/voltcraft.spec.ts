@@ -41,6 +41,29 @@ test('conserve les tensions et capacités nominales des profils prédéfinis', a
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
+test('affiche une énergie utilisable cohérente pour chaque profil batterie', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  const cases = [
+    { id: 'li_ion_18650', nominal: '9.3 Wh', usable: '6.7 Wh' },
+    { id: 'lifepo4_cell', nominal: '1.3 kWh', usable: '1036.8 Wh' },
+    { id: 'lead_acid_12v', nominal: '600 Wh', usable: '270.0 Wh' },
+    { id: 'lifepo4_12v', nominal: '1.3 kWh', usable: '1036.8 Wh' },
+    { id: 'battery_6v', nominal: '2.4 kWh', usable: '1080.0 Wh' },
+  ];
+
+  const energyCard = page.locator('article').filter({ hasText: 'Énergie nominale' });
+  for (const profile of cases) {
+    await page.getByLabel('Modèle de batterie ou cellule').selectOption(profile.id);
+    await expect(energyCard).toContainText(profile.nominal);
+    await expect(energyCard).toContainText(`Utilisable estimée : ${profile.usable}`);
+  }
+
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
+
 test('met à jour le pack et ajoute un appareil personnalisé', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
