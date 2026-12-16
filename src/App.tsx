@@ -490,8 +490,21 @@ export default function App() {
     handlePresetChange('li_ion_18650');
     setSeriesCount(1);
     setParallelCount(1);
+    setNewDeviceName('');
+    setNewDeviceWatts(20);
+    setMobileTab('all');
     setZoomLevel(1);
+    setAnimMode('discharge');
+    setBoostTargetVoltage(12);
+    setBoostEfficiency(88);
     setSystemEfficiencyPercent(90);
+    setCableLengthM('1');
+    setCableSectionMm2('4');
+    setCableConductor('copper');
+    setCableMaxDropPercent(3);
+    setCableAmpacityA('');
+    setEquipmentMaxFuseA('');
+    setCopiedNotification(false);
   };
 
   const exportSvgAsPng = () => {

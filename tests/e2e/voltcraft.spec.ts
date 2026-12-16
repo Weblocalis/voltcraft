@@ -204,21 +204,54 @@ test('calcule les courants du convertisseur DC-DC', async ({ page }) => {
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
-test('réinitialise complètement la simulation', async ({ page }) => {
+test('réinitialise complètement la simulation et ses réglages', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Augmenter le nombre de groupes en série' }).click();
-  await page.getByRole('button', { name: 'Augmenter le nombre de branches en parallèle' }).click();
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('lifepo4_cell');
+  await page.getByLabel('Profondeur de décharge utilisable (%)').fill('65');
+  await page.getByLabel('Rendement système estimé (%)').fill('80');
+  await page.getByLabel('Longueur aller (m)').fill('3');
+  await page.getByLabel('Section (mm²)').fill('16');
+  await page.getByLabel('Conducteur').selectOption('aluminium');
+  await page.getByLabel('Chute max. (%)').selectOption('5');
+  await page.getByLabel('Ampacité vérifiée (A)').fill('25');
+  await page.getByLabel('Fusible max. fabricant (A)').fill('20');
+  await page.getByLabel('Tension de sortie cible (V)').fill('24');
+  await page.getByLabel('Rendement estimé du module (%)').fill('95');
   await page.getByLabel('Nom du nouvel appareil').fill('Appareil temporaire');
+  await page.getByLabel('Puissance du nouvel appareil en watts').fill('77');
   await page.getByRole('button', { name: "Ajouter l'appareil à la simulation" }).click();
 
+  await page.getByRole('button', { name: 'Augmenter le nombre de groupes en série' }).click();
+  await page.getByRole('button', { name: 'Augmenter le nombre de branches en parallèle' }).click();
   await page.getByRole('button', { name: 'Réinitialiser la simulation' }).click();
 
+  await expect(page.getByLabel('Modèle de batterie ou cellule')).toHaveValue('li_ion_18650');
   await expect(page.getByText('1S × 1P').first()).toBeVisible();
+  await expect(page.getByLabel('Profondeur de décharge utilisable (%)')).toHaveValue('80');
+  await expect(page.getByLabel('Rendement système estimé (%)')).toHaveValue('90');
+  await expect(page.getByLabel('Longueur aller (m)')).toHaveValue('1');
+  await expect(page.getByLabel('Section (mm²)')).toHaveValue('4');
+  await expect(page.getByLabel('Conducteur')).toHaveValue('copper');
+  await expect(page.getByLabel('Chute max. (%)')).toHaveValue('3');
+  await expect(page.getByLabel('Ampacité vérifiée (A)')).toHaveValue('');
+  await expect(page.getByLabel('Fusible max. fabricant (A)')).toHaveValue('');
+  await expect(page.getByLabel('Tension de sortie cible (V)')).toHaveValue('12');
+  await expect(page.getByLabel('Rendement estimé du module (%)')).toHaveValue('88');
+  await expect(page.getByLabel('Nom du nouvel appareil')).toHaveValue('');
+  await expect(page.getByLabel('Puissance du nouvel appareil en watts')).toHaveValue('20');
   await expect(page.getByText('Appareil temporaire')).toHaveCount(0);
   await expect(page.getByText('10 Watts Total')).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('navigation', { name: 'Navigation du simulateur' })
+    .getByRole('button', { name: 'Guide' }).click();
+  await page.getByRole('button', { name: 'Réinitialiser la simulation' }).click();
+  await expect(page.getByRole('navigation', { name: 'Navigation du simulateur' })
+    .getByRole('button', { name: 'Global' })).toHaveAttribute('aria-pressed', 'true');
+
   expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
 });
 
