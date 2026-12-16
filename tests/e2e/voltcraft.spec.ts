@@ -410,3 +410,33 @@ test('adapte les libellés aux cellules et aux batteries monoblocs', async ({ pa
   await preset.selectOption('battery_6v');
   await expect(page.getByText(/2 batteries ×/)).toBeVisible();
 });
+
+test('vérifie les limites fabricant des batteries monoblocs sans afficher de BMS externe', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('lead_acid_12v');
+
+  const dischargeLimit = page.getByLabel('Courant max. décharge batterie (A)');
+  const chargeLimit = page.getByLabel('Courant max. charge batterie (A)');
+  const chargeDemand = page.getByLabel('Courant de charge prévu (A)');
+
+  await expect(dischargeLimit).toBeVisible();
+  await expect(page.getByText('3. Vérification du BMS')).toHaveCount(0);
+  await dischargeLimit.fill('4');
+  await expect(page.getByText('Limite de décharge fabricant').locator('..')).toContainText('Dépassée');
+
+  await chargeLimit.fill('10');
+  await chargeDemand.fill('8');
+  await expect(page.getByText('Limite de charge fabricant').locator('..')).toContainText('Dans la limite');
+
+  await chargeDemand.fill('12');
+  await expect(page.getByText('Limite de charge fabricant').locator('..')).toContainText('Dépassée');
+
+  await page.getByLabel('Modèle de batterie ou cellule').selectOption('battery_6v');
+  await expect(page.getByLabel('Courant max. décharge batterie (A)')).toBeVisible();
+  await expect(page.getByText(/2 batteries ×/)).toBeVisible();
+
+  expect(pageErrors, 'Aucune exception JavaScript ne doit survenir').toEqual([]);
+});
